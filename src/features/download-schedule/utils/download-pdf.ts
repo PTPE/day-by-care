@@ -11,7 +11,7 @@ export default async function downloadPdf(ids: string[]) {
 
     // eslint-disable-next-line no-await-in-loop
     const canvas = await html2canvas(input);
-    const imgData = canvas.toDataURL('image/png');
+    const imgData = canvas.toDataURL('image/jpeg', 0.7);
 
     const imgProps = {
       width: canvas.width,
