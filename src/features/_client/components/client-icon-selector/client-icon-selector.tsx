@@ -37,7 +37,7 @@ export default function ClientIconSelector({
           <DialogDescription>
             <DialogClose asChild>
               <div className="flex flex-wrap gap-6">
-                {icons.map((icon) => (
+                {icons.map((icon: string) => (
                   <button
                     type="button"
                     key={icon}
