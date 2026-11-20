@@ -20,9 +20,12 @@ export default function ServiceTimeItem({ fieldName, onRemove }: Props) {
         <div>開始</div>
         <button
           type="button"
-          className="icon-[solar--trash-bin-minimalistic-outline] text-lg text-destructive cursor-pointer"
+          aria-label="刪除時段"
+          className="-my-2 -mr-1 h-9 w-9 flex items-center justify-center rounded-md cursor-pointer hover:bg-destructive/10"
           onClick={onRemove}
-        />
+        >
+          <span className="icon-[solar--trash-bin-minimalistic-outline] text-lg text-destructive" />
+        </button>
       </div>
       <Input
         type="time"

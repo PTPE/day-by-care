@@ -165,6 +165,14 @@ export default function ExportSection() {
         </p>
       )}
 
+      {selectedClientSchedule.length === 0 && (
+        <p className="text-sm text-muted-foreground text-center">
+          {selectedClients.length === 0
+            ? '請先勾選要匯出的案主'
+            : '所選案主這個月沒有服務紀錄可匯出'}
+        </p>
+      )}
+
       <div className="flex justify-around">
         <Button
           className="text-sm"

@@ -71,7 +71,7 @@ export default function ClientExpandableCard({ client }: Props) {
       <div className="hidden md:block md:mt-2">
         <ClientDetail clientDetail={clientDetail} />
         <Button
-          className="col-span-2 border-accent text-accent w-full mt-4"
+          className="col-span-2 border-accent text-accent-strong w-full mt-4"
           variant="outline"
           onClick={() => {
             router.push(routes.Client({ id: client.clientId }));
@@ -97,7 +97,7 @@ export default function ClientExpandableCard({ client }: Props) {
             <ClientDetail clientDetail={clientDetail} />
 
             <Button
-              className="col-span-2 border-accent text-accent"
+              className="col-span-2 border-accent text-accent-strong"
               variant="outline"
               onClick={() => {
                 router.push(routes.Client({ id: client.clientId }));

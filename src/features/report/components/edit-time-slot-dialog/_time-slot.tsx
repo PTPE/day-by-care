@@ -31,6 +31,7 @@ export default function TimeSlot({ index, register, onRemove }: Props) {
 
       <button
         type="button"
+        aria-label="刪除時段"
         className="aspect-square flex items-center justify-center rounded-md hover:bg-accent cursor-pointer p-2"
         onClick={onRemove}
       >

@@ -24,7 +24,9 @@ export default function ServiceLogPerDay({ serviceLog }: Props) {
         <div>
           {format(serviceLog.date, 'yyyy/M/d（eeeee）', { locale: zhTW })}
         </div>
-        <div className="text-accent">{serviceLog.serviceTotalHours}小時</div>
+        <div className="text-accent-strong">
+          {serviceLog.serviceTotalHours}小時
+        </div>
       </div>
 
       {serviceLog.serviceTime.map((serviceTime) => (

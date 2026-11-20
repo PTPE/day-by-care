@@ -26,7 +26,7 @@ export default function ServiceSummaryCard() {
           <div className="icon-[material-symbols--nest-clock-farsight-analog-outline-rounded]  text-primary" />
           <div className="font-bold">
             總服務小時：
-            <span className="text-accent">{totalHours}小時</span>
+            <span className="text-accent-strong">{totalHours}小時</span>
           </div>
         </div>
         <div className="text-sm">

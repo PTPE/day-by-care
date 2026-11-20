@@ -36,7 +36,7 @@ export default function ClientServiceCard({ schedule, client }: Props) {
       >
         <div className="text-lg font-bold">{schedule.clientName}</div>
 
-        <div className="font-bold text-lg text-accent ml-auto">
+        <div className="font-bold text-lg text-accent-strong ml-auto">
           {totalHours}小時
         </div>
 

@@ -112,7 +112,7 @@ export default function CheckInOutDialog({
           <Button
             type="button"
             variant="outline"
-            className="text-accent w-full"
+            className="text-accent-strong w-full"
             disabled={isUpdating}
             onClick={() => append(EMPTY_SLOT)}
           >
@@ -125,29 +125,37 @@ export default function CheckInOutDialog({
 
           <div className="w-full h-[1px] bg-line" />
 
-          <div className="flex justify-between">
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
             <Button
               variant="ghost"
-              className="text-destructive"
+              className="text-destructive hover:bg-destructive/10 hover:text-destructive"
               type="button"
               disabled={isUpdating}
               onClick={() => reset({ serviceTime: [EMPTY_SLOT] })}
             >
-              刪除全部時段
+              清空時段
             </Button>
 
-            <Button
-              variant="ghost"
-              type="button"
-              disabled={isUpdating}
-              onClick={onClose}
-            >
-              取消變更
-            </Button>
+            <div className="flex gap-2 justify-end">
+              <Button
+                variant="outline"
+                className="flex-1 sm:flex-none border-line"
+                type="button"
+                disabled={isUpdating}
+                onClick={onClose}
+              >
+                取消變更
+              </Button>
 
-            <Button variant="accent" type="submit" disabled={isUpdating}>
-              儲存變更
-            </Button>
+              <Button
+                variant="accent"
+                type="submit"
+                className="flex-1 sm:flex-none"
+                disabled={isUpdating}
+              >
+                儲存變更
+              </Button>
+            </div>
           </div>
         </form>
       </DialogContent>

@@ -151,7 +151,7 @@ export default function Attendance({ selectedClientId, today }: Props) {
         disabled={isDisabled}
         onClick={() => append(EMPTY_SLOT)}
       >
-        <div className="flex items-center gap-1 text-accent">
+        <div className="flex items-center gap-1 text-accent-strong">
           <span className="icon-[material-symbols--add-2-rounded] text-lg" />
           新增時段
         </div>

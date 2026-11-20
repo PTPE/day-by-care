@@ -35,6 +35,7 @@ const config: Config = {
         accent: {
           DEFAULT: 'hsla(var(--accent))',
           foreground: 'hsla(var(--accent-foreground))',
+          strong: 'hsla(var(--accent-strong))',
         },
         warning: 'hsla(var(--destructive))',
         line: 'hsla(var(--line))',

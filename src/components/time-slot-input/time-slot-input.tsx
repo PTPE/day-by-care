@@ -42,10 +42,12 @@ export default function TimeSlotInput({
         <button
           type="button"
           aria-label="刪除時段"
-          className="icon-[material-symbols--delete-outline] ml-auto bg-destructive cursor-pointer disabled:opacity-50"
+          className="ml-auto -my-2 -mr-2 h-10 w-10 flex items-center justify-center rounded-md cursor-pointer hover:bg-destructive/10 disabled:opacity-50 disabled:pointer-events-none"
           onClick={onRemove}
           disabled={disabled}
-        />
+        >
+          <span className="icon-[material-symbols--delete-outline] text-destructive text-xl" />
+        </button>
       </div>
 
       <div className="flex items-end gap-2">

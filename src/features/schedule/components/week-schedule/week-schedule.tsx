@@ -111,7 +111,7 @@ export default function WeekSchedule() {
           ))}
         </div>
 
-        <div className="flex gap-5 items-center">
+        <div className="flex flex-wrap gap-3 items-center">
           <Button
             variant="outline"
             className="w-fit border-line"

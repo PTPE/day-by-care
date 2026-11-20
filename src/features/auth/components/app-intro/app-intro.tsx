@@ -3,7 +3,7 @@ import Logo from '@/ui/logo';
 export default function AppIntro() {
   return (
     <div className="p-5 md:p-0 h-full">
-      <div className="p-10 bg-secondary flex items-center justify-center gap-10 flex-col h-full">
+      <div className="p-6 md:p-10 bg-secondary flex items-center justify-center gap-5 md:gap-10 flex-col h-full">
         <Logo size="lg" />
         <div className="space-y-5">
           <h2 className="font-[900] text-2xl">
@@ -12,12 +12,12 @@ export default function AppIntro() {
               照護生活可以更溫柔
             </span>
           </h2>
-          <p className="max-w-96 leading-8 break-words">
+          <p className="hidden md:block max-w-96 leading-8 break-words">
             透過日日安，您能輕鬆掌握照護時程，提升管理效率，讓時間回到自己手中，照顧自己，也照顧更多人。
           </p>
         </div>
 
-        <div className="max-w-96 space-y-8">
+        <div className="hidden md:block max-w-96 space-y-8">
           <div className="flex items-center gap-2">
             <span className="icon-[material-symbols--edit-calendar-outline]" />
             排班更有節奏，日子過得更安心

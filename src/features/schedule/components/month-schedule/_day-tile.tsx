@@ -25,19 +25,19 @@ function DayTile({ date, serviceTime, onSelect }: Props) {
         role="button"
         tabIndex={0}
       />
-      <div className="space-y-2">
+      <div className="space-y-1 sm:space-y-2 w-full">
         {serviceTime.map(
           (time, index) =>
             time.start &&
             time.end && (
               <div
-                className="flex flex-wrap bg-accent/30 text-xs p-1 rounded-sm break-normal"
+                className="flex flex-col items-center sm:flex-row sm:flex-wrap bg-accent/30 text-[11px] leading-tight sm:text-xs p-0.5 sm:p-1 rounded-sm break-normal"
                 // 同一天可能有相同時段，加上 index 避免 key 重複
                 // eslint-disable-next-line react/no-array-index-key
                 key={`${time.start}-${time.end}-${index}`}
               >
                 <span>{time.start}</span>
-                <span>-</span>
+                <span className="hidden sm:inline">-</span>
                 <span>{time.end}</span>
               </div>
             )
