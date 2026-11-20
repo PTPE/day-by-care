@@ -155,18 +155,26 @@ export async function updateUserPassword(params: UpdateUserPasswordParams) {
     data: { user },
   } = await supabaseClient.auth.getUser();
 
-  if (!user) {
+  if (!user?.email) {
     throw new Error('User not found');
   }
 
-  // user_id 只取自伺服器端驗證過的 session，不接受前端傳入
-  const { data, error } = await supabaseClient.rpc('change_password', {
-    current_password: currentPassword,
-    new_password: newPassword,
-    user_id: user.id,
+  // 用 Supabase Auth 本身驗證目前密碼（受登入頻率限制保護），
+  // email 只取自伺服器端驗證過的 session，不接受前端傳入
+  const { error: verifyError } = await supabaseClient.auth.signInWithPassword({
+    email: user.email,
+    password: currentPassword,
   });
 
-  if (error || data === 'incorrect') {
+  if (verifyError) {
     throw new Error('password is incorrect');
+  }
+
+  const { error: updateError } = await supabaseClient.auth.updateUser({
+    password: newPassword,
+  });
+
+  if (updateError) {
+    throw new Error('failed to update password');
   }
 }

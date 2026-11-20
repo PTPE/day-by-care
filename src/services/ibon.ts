@@ -9,9 +9,6 @@ const IBON_FV = '3.4.2';
 const TIME_ZONE = 'Asia/Taipei';
 const DEADLINE_FORMAT = 'yyyy/MM/dd HH:mm:ss';
 
-// TODO: 通知信箱尚待使用者決定（登入者 email 或環境變數），暫維持原值
-const IBON_NOTIFY_EMAIL = 'winnie524722@gmail.com';
-
 type IbonTokens = { token: string; key: string };
 
 type IbonTokensResponse = {
@@ -79,7 +76,11 @@ function toTaipeiDeadline(deadline: string | undefined, now: Date): string {
   return formatInTimeZone(addDays(now, 2), TIME_ZONE, DEADLINE_FORMAT);
 }
 
-export async function getPinCode({ token, key }: IbonTokens) {
+export async function getPinCode({
+  token,
+  key,
+  email,
+}: IbonTokens & { email: string }) {
   const response = await fetch(
     'https://print-api.ibon.com.tw/api/IbonUpload/GetPincode',
     {
@@ -92,7 +93,7 @@ export async function getPinCode({ token, key }: IbonTokens) {
       },
       body: JSON.stringify({
         Data: {
-          email: IBON_NOTIFY_EMAIL,
+          email,
           SelectType: 'FNOMAL',
           User: 'guest',
         },
@@ -191,12 +192,15 @@ export async function sendNotifyEmail({
 export async function uploadToIbonAndNotify({
   bufferArr,
   fileName,
+  email,
 }: {
   bufferArr: string[];
   fileName: string;
+  /** 取件通知信的收件人，由呼叫端傳入登入者的 email */
+  email: string;
 }) {
   const tokens = await getIbonTokens();
-  const { pincode, deadline } = await getPinCode(tokens);
+  const { pincode, deadline } = await getPinCode({ ...tokens, email });
   const uploadTime = formatInTimeZone(
     new Date(),
     TIME_ZONE,

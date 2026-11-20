@@ -108,7 +108,12 @@ export async function uploadFileToIbonAndSendNotifyEmail(
   params: z.infer<typeof uploadSchema>
 ) {
   const input = uploadSchema.parse(params);
-  await getAuthedSupabase();
+  const { user } = await getAuthedSupabase();
 
-  return uploadToIbonAndNotify(input);
+  // 取件通知寄給登入者本人
+  if (!user.email) {
+    throw new Error('此帳號沒有 email，無法寄送 ibon 取件通知');
+  }
+
+  return uploadToIbonAndNotify({ ...input, email: user.email });
 }

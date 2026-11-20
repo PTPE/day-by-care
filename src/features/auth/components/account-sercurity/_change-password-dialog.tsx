@@ -30,23 +30,41 @@ const ChangePasswordDialog = forwardRef<ChangePasswordDialogRef>((_, ref) => {
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors },
   } = useForm<z.infer<typeof changePasswordSchema>>({
     resolver: zodResolver(changePasswordSchema),
   });
 
-  const { mutate: updateUserPassword } = useUpdateUserPassword();
+  const [isSuccess, setIsSuccess] = useState(false);
+  const {
+    mutate: updateUserPassword,
+    isPending,
+    error: updateError,
+  } = useUpdateUserPassword();
 
   useImperativeHandle(ref, () => ({
-    open: () => setIsOpen(true),
+    open: () => {
+      setIsSuccess(false);
+      setIsOpen(true);
+    },
     close: () => setIsOpen(false),
   }));
 
   const onSubmit = (data: z.infer<typeof changePasswordSchema>) => {
-    updateUserPassword({
-      currentPassword: data.currentPassword,
-      newPassword: data.newPassword,
-    });
+    setIsSuccess(false);
+    updateUserPassword(
+      {
+        currentPassword: data.currentPassword,
+        newPassword: data.newPassword,
+      },
+      {
+        onSuccess: () => {
+          reset();
+          setIsSuccess(true);
+        },
+      }
+    );
   };
 
   return (
@@ -88,7 +106,21 @@ const ChangePasswordDialog = forwardRef<ChangePasswordDialogRef>((_, ref) => {
             )}
           </div>
 
-          <Button variant="accent" className="w-full" type="submit">
+          {updateError && !isPending && (
+            <p className="text-red-500 text-sm" role="alert">
+              變更失敗，請確認舊密碼是否正確。
+            </p>
+          )}
+          {isSuccess && (
+            <p className="text-sm text-muted-foreground">密碼已變更</p>
+          )}
+
+          <Button
+            variant="accent"
+            className="w-full"
+            type="submit"
+            disabled={isPending}
+          >
             變更新密碼
           </Button>
         </form>
