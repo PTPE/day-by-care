@@ -36,7 +36,7 @@ const config: Config = {
           DEFAULT: 'hsla(var(--accent))',
           foreground: 'hsla(var(--accent-foreground))',
         },
-        warning: 'hsla(var(--color-destructive))',
+        warning: 'hsla(var(--destructive))',
         line: 'hsla(var(--line))',
         button: {
           primary: {
@@ -69,13 +69,6 @@ const config: Config = {
         border: 'hsla(var(--border))',
         input: 'hsla(var(--input))',
         ring: 'hsla(var(--ring))',
-        chart: {
-          '1': 'hsla(var(--chart-1))',
-          '2': 'hsla(var(--chart-2))',
-          '3': 'hsla(var(--chart-3))',
-          '4': 'hsla(var(--chart-4))',
-          '5': 'hsla(var(--chart-5))',
-        },
       },
 
       backgroundColor: {

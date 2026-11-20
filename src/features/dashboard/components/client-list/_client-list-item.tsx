@@ -37,7 +37,7 @@ export default function ClientListItem({
       >
         <div
           className={`text-base font-semibold flex-shrink-0 tracking-widest ${
-            isSelected ? 'text-primary-foreground' : 'text-black'
+            isSelected ? 'text-primary-foreground' : 'text-tertiary-foreground'
           }`}
         >
           {clientName}

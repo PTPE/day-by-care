@@ -12,7 +12,7 @@ export default function ClientList({ selectedClientId }: Props) {
   const { data: clientList } = useGetClients();
 
   return (
-    <div className="flex gap-2 overflow-y-auto py-3">
+    <div className="flex gap-2 overflow-x-auto py-3">
       {clientList?.map((client) => (
         <ClientListItem
           key={client.clientId}
