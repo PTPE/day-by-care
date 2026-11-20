@@ -3,6 +3,7 @@ import { useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 
 import LoadingSpinner from '@/ui/loading-spinner';
+import { rememberLastClientId } from '@/utils/last-client';
 
 type Props = {
   clientName: string;
@@ -20,6 +21,7 @@ export default function ClientListItem({
   const router = useRouter();
 
   const handleClick = () => {
+    rememberLastClientId(clientId);
     startTransition(() => {
       router.push(`/dashboard?clientId=${clientId}`);
     });

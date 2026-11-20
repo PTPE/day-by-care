@@ -1,6 +1,7 @@
 import Header from '@/ui/header';
 import Navigation from '@/ui/navigation';
 import ThemeToggler from '@/ui/themeToggler';
+import Toaster from '@/ui/toast';
 
 export default function DashboardLayout({
   children,
@@ -18,6 +19,7 @@ export default function DashboardLayout({
       </div>
 
       <ThemeToggler />
+      <Toaster />
 
       <footer className="fixed bottom-0 left-0 right-0 mt-auto lg:hidden">
         <Navigation />

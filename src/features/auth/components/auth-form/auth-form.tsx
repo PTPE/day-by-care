@@ -17,7 +17,7 @@ export default function AuthForm() {
         <br />
         測試密碼：12345678
         <p className="mt-2 text-sm text-muted-foreground">
-          測試帳號無法使用 ibon 列印，個案數上限 20 筆。
+          測試帳號無法使用 ibon 列印，案主數上限 20 筆。
         </p>
       </div>
       <div className="w-full md:w-[65%] md:min-w-[350px] flex flex-col items-center justify-center gap-5 bg-card rounded-lg shadow-sm p-8">

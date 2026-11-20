@@ -20,11 +20,14 @@ import {
 } from '@/features/schedule/schema/week-schedule-schema';
 import { toServiceTimePerDay } from '@/features/schedule/utils';
 import { useUpdateServiceTimeByDay } from '@/hooks/query';
+import { showToast } from '@/ui/toast';
 
 export type TimeRange = { start: string; end: string };
 
 type Props = {
   clientId: string;
+  /** 有傳入時顯示在標題下方，用於跨案主的畫面（例如首頁今日行程） */
+  clientName?: string;
   date: Date;
   serviceTime: TimeRange[];
   onClose: () => void;
@@ -38,6 +41,7 @@ const EMPTY_SLOT: TimeRange = { start: '', end: '' };
  */
 export default function CheckInOutDialog({
   clientId,
+  clientName,
   date,
   serviceTime,
   onClose,
@@ -46,7 +50,12 @@ export default function CheckInOutDialog({
     mutate: updateSchedule,
     isPending: isUpdating,
     error: updateError,
-  } = useUpdateServiceTimeByDay({ onSuccessCb: onClose });
+  } = useUpdateServiceTimeByDay({
+    onSuccessCb: () => {
+      showToast('已儲存');
+      onClose();
+    },
+  });
 
   const {
     control,
@@ -85,10 +94,17 @@ export default function CheckInOutDialog({
     >
       <DialogContent className="bg-primary w-[95%] rounded-md">
         {isUpdating && <LoadingSpinner />}
-        <DialogDescription />
+        <DialogDescription className="sr-only">
+          調整這一天的服務時段
+        </DialogDescription>
 
         <DialogHeader>
-          <DialogTitle>{format(date, 'yyyy年MM月dd日')}排程</DialogTitle>
+          <DialogTitle className={clientName ? 'mb-2' : undefined}>
+            {format(date, 'yyyy年MM月dd日')}排程
+          </DialogTitle>
+          {clientName && (
+            <p className="mb-3 text-sm text-muted-foreground">{clientName}</p>
+          )}
         </DialogHeader>
 
         <form className="space-y-4" onSubmit={onSubmit} noValidate>

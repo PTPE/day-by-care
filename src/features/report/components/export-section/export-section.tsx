@@ -81,7 +81,7 @@ export default function ExportSection() {
 
     if (selectedClients.length >= MAX_CLIENTS_PER_REPORT) {
       setSelectLimitMessage(
-        `一份報表最多選擇 ${MAX_CLIENTS_PER_REPORT} 位個案`
+        `一份報表最多選擇 ${MAX_CLIENTS_PER_REPORT} 位案主`
       );
       return;
     }

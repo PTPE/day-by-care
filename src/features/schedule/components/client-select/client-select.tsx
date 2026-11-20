@@ -1,6 +1,6 @@
 'use client';
 
-import { useTransition } from 'react';
+import { useEffect, useTransition } from 'react';
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
@@ -13,6 +13,7 @@ import {
 } from '@/ui/select';
 import { useGetClients } from '@/hooks/query';
 import LoadingSpinner from '@/ui/loading-spinner';
+import { getLastClientId, rememberLastClientId } from '@/utils/last-client';
 
 type Props = {
   /** 伺服器以台北時間算出的本年、本月，URL 沒帶參數時使用 */
@@ -33,11 +34,26 @@ export default function ClientSelect({ defaultYear, defaultMonth }: Props) {
 
   const { data: clients } = useGetClients({});
 
+  // 沒指定案主時自動帶入上次選的（或第一位），避免進來是一片空白
+  useEffect(() => {
+    if (clientId || !clients?.length) return;
+
+    const lastClientId = getLastClientId();
+    const defaultClientId = clients.some((c) => c.clientId === lastClientId)
+      ? lastClientId
+      : clients[0].clientId;
+
+    router.replace(
+      `${pathname}?clientId=${defaultClientId}&year=${year}&month=${month}`
+    );
+  }, [clientId, clients, month, pathname, router, year]);
+
   return (
     <>
       {isPending && <LoadingSpinner />}
       <Select
         onValueChange={(value) => {
+          rememberLastClientId(value);
           startTransition(() =>
             router.push(
               `${pathname}?clientId=${value}&year=${year}&month=${month}`

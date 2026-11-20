@@ -49,7 +49,7 @@ export default function PreviewSelectedClient({ selectedSchedules }: Props) {
           <div className="min-w-full h-[1px] bg-border sticky left-0" />
 
           {selectedSchedules.map((schedule) => (
-            <div key={schedule.clientId} className="flex gap-8 py-3">
+            <div key={schedule.clientId} className="flex gap-8 py-3 items-center">
               <div className="min-w-[50px]">{schedule.clientName}</div>
               <ServiceTimePerClient serviceTime={schedule.serviceTime} />
             </div>

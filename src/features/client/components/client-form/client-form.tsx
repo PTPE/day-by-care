@@ -282,7 +282,7 @@ export default function ClientForm({ defaultValues }: Props) {
 
         {submitError && (
           <p className="text-red-500 text-sm text-center" role="alert">
-            {isEdit ? '更新' : '新增'}個案失敗，請稍後再試。
+            {isEdit ? '更新' : '新增'}案主失敗，請稍後再試。
           </p>
         )}
 
