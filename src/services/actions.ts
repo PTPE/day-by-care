@@ -5,6 +5,7 @@ import { cookies } from 'next/headers';
 
 import createSupabaseServer from '@/utils/supabase/supabase-server';
 import { uploadToIbonAndNotify } from '@/services/ibon';
+import { assertNotDemoUser, enforceRateLimit } from '@/utils/action-guards';
 
 async function getAuthedSupabase() {
   const supabase = createSupabaseServer(cookies());
@@ -47,6 +48,7 @@ type UpdateScheduleParams = z.infer<typeof updateScheduleSchema>;
 export async function updateServiceTimeByDay(params: UpdateScheduleParams) {
   const { clientId, serviceTimePerDay } = updateScheduleSchema.parse(params);
   const { supabase, user } = await getAuthedSupabase();
+  enforceRateLimit('write', user.id);
 
   // 確認此個案屬於登入者，避免以他人的 clientId 改寫班表
   const { data: owned, error: ownError } = await supabase
@@ -109,6 +111,10 @@ export async function uploadFileToIbonAndSendNotifyEmail(
 ) {
   const input = uploadSchema.parse(params);
   const { user } = await getAuthedSupabase();
+
+  // 測試帳號是公開的：不讓它把本服務當成 ibon 上傳跳板，取件通知也沒有真正的收件人
+  assertNotDemoUser(user);
+  enforceRateLimit('ibon', user.id);
 
   // 取件通知寄給登入者本人
   if (!user.email) {

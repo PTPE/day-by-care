@@ -16,6 +16,9 @@ export default function AuthForm() {
         測試帳號：test@mail.com
         <br />
         測試密碼：12345678
+        <p className="mt-2 text-sm text-muted-foreground">
+          測試帳號無法使用 ibon 列印，個案數上限 20 筆。
+        </p>
       </div>
       <div className="min-w-[350px] w-[65%] flex flex-col items-center justify-center gap-5 bg-card rounded-lg shadow-sm p-8">
         <FormTypeTabs formType={formType} onHandleFormType={setFormType} />

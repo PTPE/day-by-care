@@ -8,6 +8,13 @@ import { cookies, headers } from 'next/headers';
 import signUpSchema from '@/features/auth/modules/sign-up';
 import signInSchema from '@/features/auth/modules/sign-in';
 import createSupabaseServer from '@/utils/supabase/supabase-server';
+import {
+  assertNotDemoUser,
+  checkRateLimit,
+  enforceRateLimit,
+  getClientIp,
+  RATE_LIMIT_MESSAGE,
+} from '@/utils/action-guards';
 
 export type AuthActionResult = { error: string | null };
 
@@ -33,6 +40,10 @@ export async function signUp(
 
   if (!parsed.success) {
     return { error: '輸入資料格式不正確' };
+  }
+
+  if (!checkRateLimit('signUp', getClientIp())) {
+    return { error: RATE_LIMIT_MESSAGE };
   }
 
   const supabaseClient = createSupabaseServer(cookies());
@@ -62,6 +73,10 @@ export async function signIn(data: SignInParams): Promise<AuthActionResult> {
 
   if (!parsed.success) {
     return { error: '輸入資料格式不正確' };
+  }
+
+  if (!checkRateLimit('signIn', getClientIp())) {
+    return { error: RATE_LIMIT_MESSAGE };
   }
 
   const supabaseClient = createSupabaseServer(cookies());
@@ -132,6 +147,8 @@ export async function updateUser(data: z.infer<typeof updateUserSchema>) {
     throw new Error('User not authenticated');
   }
 
+  enforceRateLimit('write', user.id);
+
   const { error } = await supabaseClient.auth.updateUser({ data: parsed });
 
   if (error) {
@@ -158,6 +175,10 @@ export async function updateUserPassword(params: UpdateUserPasswordParams) {
   if (!user?.email) {
     throw new Error('User not found');
   }
+
+  // 測試帳號是公開的，不能讓任何人把它的密碼改掉
+  assertNotDemoUser(user);
+  enforceRateLimit('password', user.id);
 
   // 用 Supabase Auth 本身驗證目前密碼（受登入頻率限制保護），
   // email 只取自伺服器端驗證過的 session，不接受前端傳入

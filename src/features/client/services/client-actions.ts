@@ -5,6 +5,11 @@ import { cookies } from 'next/headers';
 
 import { clientFormSchema } from '@/features/client/schema/client-form-schema';
 import createSupabaseServer from '@/utils/supabase/supabase-server';
+import {
+  DEMO_MAX_CLIENTS,
+  enforceRateLimit,
+  isDemoUser,
+} from '@/utils/action-guards';
 
 type ClientFormData = z.infer<typeof clientFormSchema>;
 
@@ -44,6 +49,21 @@ function toClientRow(formData: ClientFormData) {
 export async function createClient(input: ClientFormData) {
   const formData = clientFormSchema.parse(input);
   const { supabase, user } = await getAuthedSupabase();
+  enforceRateLimit('write', user.id);
+
+  if (isDemoUser(user)) {
+    const { count, error: countError } = await supabase
+      .from('client')
+      .select('client_id', { count: 'exact', head: true })
+      .eq('user_id', user.id);
+
+    if (countError) {
+      throw new Error(countError.message);
+    }
+    if ((count ?? 0) >= DEMO_MAX_CLIENTS) {
+      throw new Error('測試帳號的個案數已達上限');
+    }
+  }
 
   const { error } = await supabase
     .from('client')
@@ -66,6 +86,7 @@ export async function updateClient({
   const id = z.string().min(1).parse(clientId);
   const formData = clientFormSchema.parse(input);
   const { supabase, user } = await getAuthedSupabase();
+  enforceRateLimit('write', user.id);
 
   const { data, error } = await supabase
     .from('client')
