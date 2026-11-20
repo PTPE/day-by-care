@@ -1,5 +1,6 @@
 import { Client, CMS, IncomeCategory, Schedule } from '@/types/client';
 import { TypedSupabaseClient } from '@/utils/supabase/types';
+import { getSafeClientIcon } from '@/features/client/utils/client-icon';
 
 export type GetClientsParams = {
   clientIds?: string[];
@@ -68,7 +69,7 @@ export async function getClients(
     .map((client) => ({
       clientId: client.client_id,
       clientName: client.client_name,
-      clientIcon: client.client_icon ?? '',
+      clientIcon: getSafeClientIcon(client.client_icon),
       birthday: client.birthday,
       address: client.address ?? null,
       emergencyContact: client.emergency_contact,

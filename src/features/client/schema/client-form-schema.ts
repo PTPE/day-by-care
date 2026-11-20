@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { Constants } from '@/utils/supabase/database.types';
+import { isValidClientIcon } from '@/features/client/utils/client-icon';
 
 const serviceItemEnum = z.enum(Constants.public.Enums.service_item_id);
 const incomeCategoryEnum = z.enum(Constants.public.Enums.income_category, {
@@ -8,7 +9,12 @@ const incomeCategoryEnum = z.enum(Constants.public.Enums.income_category, {
 });
 
 export const clientFormSchema = z.object({
-  clientIcon: z.string().optional(),
+  clientIcon: z
+    .string()
+    .refine((icon) => icon === '' || isValidClientIcon(icon), {
+      message: '頭像格式不正確',
+    })
+    .optional(),
   clientName: z.string().min(1, { message: '請輸入案主姓名' }),
   birthday: z.string().min(1, { message: '請輸入生日' }),
   address: z.string().min(1, { message: '請輸入地址' }),
