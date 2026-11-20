@@ -1,15 +1,14 @@
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
+import { cookies } from 'next/headers';
 
 import ReportTimeSelect from '@/features/report/components/report-time-select';
 import SectionTabs from '@/components/section-tabs';
 import ViewSection from '@/features/report/components/view-section';
 import ExportSection from '@/features/report/components/export-section';
 import { getMonthRange } from '@/utils/get-month-range';
-import {
-  queryClient,
-  usePrefetchClients,
-  usePrefetchSchedules,
-} from '@/hooks/prefetch-queries';
+import getQueryClient from '@/utils/get-query-client';
+import createSupabaseServer from '@/utils/supabase/supabase-server';
+import { prefetchClients, prefetchSchedules } from '@/services/prefetch';
 
 const tabs = [
   {
@@ -33,18 +32,13 @@ export default async function Reports({
 
   const { startDate, endDate } = getMonthRange(year, month);
 
-  const { prefetchSchedules } = usePrefetchSchedules({
-    startDate,
-    endDate,
-  });
+  const queryClient = getQueryClient();
+  const supabase = createSupabaseServer(cookies());
 
-  const { prefetchClients } = usePrefetchClients({
-    startDate,
-    endDate,
-  });
-
-  await prefetchSchedules();
-  await prefetchClients();
+  await Promise.all([
+    prefetchSchedules(queryClient, supabase, { startDate, endDate }),
+    prefetchClients(queryClient, supabase, { startDate, endDate }),
+  ]);
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>

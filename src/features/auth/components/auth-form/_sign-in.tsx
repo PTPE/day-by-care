@@ -14,7 +14,7 @@ import {
   useSignIn,
   useSignInWithGoogle,
 } from '@/features/auth/hooks/useAuthQueries.client';
-import routes from '@/const/routes';
+import { routes } from '@/const/routes';
 
 export default function SignIn() {
   const router = useRouter();
@@ -30,11 +30,16 @@ export default function SignIn() {
     resolver: zodResolver(signInSchema),
   });
 
-  const { mutate: signIn, isPending: isSigningIn } = useSignIn({
+  const {
+    mutate: signIn,
+    isPending: isSigningIn,
+    error: signInError,
+  } = useSignIn({
     onSuccessCb: () => {
       reset();
       startTransition(() => {
-        router.push(routes.Dashboard());
+        router.replace(routes.Dashboard());
+        router.refresh();
       });
     },
   });
@@ -68,6 +73,10 @@ export default function SignIn() {
             <p className="text-red-500 text-sm">{errors.password.message}</p>
           )}
         </div>
+
+        {signInError && (
+          <p className="text-red-500 text-sm">{signInError.message}</p>
+        )}
 
         <Button type="submit" className="w-full py-5">
           登入

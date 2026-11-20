@@ -1,4 +1,4 @@
-import { useFormContext } from 'react-hook-form';
+import { useFormContext, useFormState } from 'react-hook-form';
 
 import Input from '@/ui/input';
 
@@ -8,7 +8,11 @@ type Props = {
 };
 
 export default function ServiceTimeItem({ fieldName, onRemove }: Props) {
-  const { register } = useFormContext();
+  const { register, getFieldState } = useFormContext();
+  // 訂閱 errors，欄位錯誤變動時才會重新渲染
+  const formState = useFormState({ name: fieldName });
+  const errorMessage = getFieldState(`${fieldName}.end`, formState).error
+    ?.message;
 
   return (
     <div className="flex gap-2 flex-col items-center bg-secondary rounded-md p-2 border border-line">
@@ -30,7 +34,11 @@ export default function ServiceTimeItem({ fieldName, onRemove }: Props) {
         type="time"
         {...register(`${fieldName}.end`)}
         className="inline w-[130px]"
+        aria-invalid={!!errorMessage}
       />
+      {errorMessage && (
+        <p className="text-red-500 text-xs w-[130px]">{errorMessage}</p>
+      )}
     </div>
   );
 }

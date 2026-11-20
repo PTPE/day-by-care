@@ -18,7 +18,10 @@ export function useSignIn({
   onSuccessCb?: () => void;
 } = {}) {
   const { mutate, isPending, error } = useMutation({
-    mutationFn: signIn,
+    mutationFn: async (data: Parameters<typeof signIn>[0]) => {
+      const result = await signIn(data);
+      if (result.error) throw new Error(result.error);
+    },
     onSuccess: onSuccessCb,
   });
 
@@ -55,7 +58,10 @@ export function useSignUp({
   onSuccessCb?: () => void;
 } = {}) {
   const { mutate, isPending, error } = useMutation({
-    mutationFn: signUp,
+    mutationFn: async (data: Parameters<typeof signUp>[0]) => {
+      const result = await signUp(data);
+      if (result.error) throw new Error(result.error);
+    },
     onSuccess: onSuccessCb,
   });
 

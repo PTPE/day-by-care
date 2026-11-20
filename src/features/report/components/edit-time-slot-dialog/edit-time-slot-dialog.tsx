@@ -13,13 +13,26 @@ import {
 import Button from '@/ui/button';
 import { ServiceLog } from '@/features/report/types';
 import { useUpdateServiceTimeByDay } from '@/hooks/query';
-import { getValidServiceTime } from '@/utils/get-valid-service-time';
 
 import TimeSlot from './_time-slot';
 
 type Props = {
   serviceLog: ServiceLog;
 };
+
+type TimeSlotValue = { startTime: string; endTime: string };
+
+const isBlankSlot = (slot: TimeSlotValue) => !slot.startTime && !slot.endTime;
+
+// 只有開始時間（已簽到未簽退）視為有效；空白列由送出時過濾
+function validateSlot(slot: TimeSlotValue): string | null {
+  if (isBlankSlot(slot)) return null;
+  if (!slot.startTime) return '請填寫開始時間';
+  if (slot.endTime && slot.endTime <= slot.startTime) {
+    return '結束時間需晚於開始時間';
+  }
+  return null;
+}
 
 export type EditTimeSlotDialogRef = {
   open: () => void;
@@ -29,6 +42,8 @@ export type EditTimeSlotDialogRef = {
 const EditTimeSlotDialog = forwardRef<EditTimeSlotDialogRef, Props>(
   ({ serviceLog }, ref) => {
     const [open, setOpen] = useState(false);
+
+    const [slotErrors, setSlotErrors] = useState<(string | null)[]>([]);
 
     const { control, register, handleSubmit, reset } = useForm({
       defaultValues: {
@@ -41,10 +56,13 @@ const EditTimeSlotDialog = forwardRef<EditTimeSlotDialogRef, Props>(
       name: 'serviceTime',
     });
 
-    const { mutate: updateServiceTime, isPending: isUpdating } =
-      useUpdateServiceTimeByDay({
-        onSuccessCb: () => setOpen(false),
-      });
+    const {
+      mutate: updateServiceTime,
+      isPending: isUpdating,
+      error: updateError,
+    } = useUpdateServiceTimeByDay({
+      onSuccessCb: () => setOpen(false),
+    });
 
     useImperativeHandle(ref, () => ({
       open: () => setOpen(true),
@@ -52,38 +70,41 @@ const EditTimeSlotDialog = forwardRef<EditTimeSlotDialogRef, Props>(
     }));
 
     const handleRemove = (index: number) => {
+      setSlotErrors([]);
       if (fields.length === 1) update(0, { startTime: '', endTime: '' });
       else remove(index);
     };
 
     const handleRemoveAll = () => {
+      setSlotErrors([]);
       reset({ serviceTime: [{ startTime: '', endTime: '' }] });
     };
 
-    const onSubmit = (data: {
-      serviceTime: { startTime: string; endTime: string }[];
-    }) => {
-      const serviceTimePerDay = data.serviceTime.map((time) => ({
-        date: serviceLog.date,
-        serviceTime: time,
-      }));
+    const onSubmit = (data: { serviceTime: TimeSlotValue[] }) => {
+      const errors = data.serviceTime.map(validateSlot);
+      setSlotErrors(errors);
+      if (errors.some(Boolean)) return;
 
-      const validServiceTimePerDay = serviceTimePerDay.filter((time) =>
-        getValidServiceTime({
-          date: serviceLog.date,
-          service_start_time: time.serviceTime.startTime,
-          service_end_time: time.serviceTime.endTime,
-        })
-      );
+      const filledSlots = data.serviceTime.filter((slot) => !isBlankSlot(slot));
+
+      // 全部清空時仍送一筆空白列，讓 replace_day_schedules 知道要清掉哪一天
+      const slotsToSave =
+        filledSlots.length > 0 ? filledSlots : [{ startTime: '', endTime: '' }];
 
       updateServiceTime({
         clientId: serviceLog.clientId,
-        serviceTimePerDay: validServiceTimePerDay,
+        serviceTimePerDay: slotsToSave.map((slot) => ({
+          date: serviceLog.date,
+          serviceTime: slot,
+        })),
       });
     };
 
     useEffect(() => {
-      if (!open) reset({ serviceTime: serviceLog.serviceTime });
+      if (!open) {
+        reset({ serviceTime: serviceLog.serviceTime });
+        setSlotErrors([]);
+      }
     }, [open, reset, serviceLog.serviceTime]);
 
     if (!open) return null;
@@ -100,12 +121,18 @@ const EditTimeSlotDialog = forwardRef<EditTimeSlotDialogRef, Props>(
             <div className="flex flex-col gap-3">
               <div className="flex flex-col gap-3">
                 {fields.map((field, index) => (
-                  <TimeSlot
-                    key={field.id}
-                    register={register}
-                    index={index}
-                    onRemove={() => handleRemove(index)}
-                  />
+                  <div key={field.id}>
+                    <TimeSlot
+                      register={register}
+                      index={index}
+                      onRemove={() => handleRemove(index)}
+                    />
+                    {slotErrors[index] && (
+                      <p className="text-red-500 text-sm">
+                        {slotErrors[index]}
+                      </p>
+                    )}
+                  </div>
                 ))}
               </div>
 
@@ -127,6 +154,12 @@ const EditTimeSlotDialog = forwardRef<EditTimeSlotDialogRef, Props>(
                   新增時段
                 </Button>
               </div>
+
+              {updateError && (
+                <p className="text-red-500 text-sm text-center" role="alert">
+                  更新失敗，請稍後再試。
+                </p>
+              )}
 
               <div className="flex flex-col gap-2">
                 <Button type="submit" disabled={isUpdating}>

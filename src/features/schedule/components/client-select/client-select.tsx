@@ -14,7 +14,13 @@ import {
 import { useGetClients } from '@/hooks/query';
 import LoadingSpinner from '@/ui/loading-spinner';
 
-export default function ClientSelect() {
+type Props = {
+  /** 伺服器以台北時間算出的本年、本月，URL 沒帶參數時使用 */
+  defaultYear: number;
+  defaultMonth: number;
+};
+
+export default function ClientSelect({ defaultYear, defaultMonth }: Props) {
   const [isPending, startTransition] = useTransition();
 
   const router = useRouter();
@@ -22,8 +28,8 @@ export default function ClientSelect() {
   const pathname = usePathname();
 
   const clientId = searchParams.get('clientId') || '';
-  const year = searchParams.get('year') || new Date().getFullYear();
-  const month = searchParams.get('month') || new Date().getMonth() + 1;
+  const year = searchParams.get('year') || defaultYear;
+  const month = searchParams.get('month') || defaultMonth;
 
   const { data: clients } = useGetClients({});
 

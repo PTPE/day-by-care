@@ -5,8 +5,7 @@ import { useState } from 'react';
 import FormTypeTabs from './_form-type-tabs';
 import SignIn from './_sign-in';
 import SignUp from './_sign-up';
-
-export type FormType = 'signIn' | 'signUp';
+import type { FormType } from './_types';
 
 export default function AuthForm() {
   const [formType, setFormType] = useState<FormType>('signIn');

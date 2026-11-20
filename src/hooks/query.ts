@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { QUERY_KEYS } from '@/const/QUERY_KEYS';
+import { queryKeys } from '@/const/query-keys';
 import {
   updateServiceTimeByDay,
   uploadFileToIbonAndSendNotifyEmail,
@@ -41,12 +42,7 @@ export function useGetSchedules(params: GetSchedulesParams) {
   const supabaseClient = useSupabaseBrowser();
 
   const { data, isLoading, error } = useQuery({
-    queryKey: [
-      QUERY_KEYS.SCHEDULES,
-      params.clientIds,
-      params.endDate,
-      params.startDate,
-    ],
+    queryKey: queryKeys.schedules(params),
     queryFn: () => getSchedules(supabaseClient, params),
   });
 
@@ -57,12 +53,7 @@ export function useGetClients(params: GetClientsParams = {}) {
   const supabaseClient = useSupabaseBrowser();
 
   const { data, isLoading, error } = useQuery({
-    queryKey: [
-      QUERY_KEYS.CLIENTS,
-      params.clientIds,
-      params.endDate,
-      params.startDate,
-    ],
+    queryKey: queryKeys.clients(params),
     queryFn: () => getClients(supabaseClient, params),
   });
 

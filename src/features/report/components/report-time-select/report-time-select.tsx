@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from '@/ui/select';
 import LoadingSpinner from '@/ui/loading-spinner';
+import useReportUrlParams from '@/features/report/hooks/useReportUrlParams';
 
 export default function ReportTimeSelect() {
   const [isPending, startTransition] = useTransition();
@@ -20,8 +21,7 @@ export default function ReportTimeSelect() {
   const searchParams = useSearchParams();
   const pathname = usePathname();
 
-  const month = searchParams.get('month') || new Date().getMonth() + 1;
-  const year = searchParams.get('year') || new Date().getFullYear();
+  const { year, month } = useReportUrlParams();
 
   const yearOptions = Array.from(
     { length: 10 },

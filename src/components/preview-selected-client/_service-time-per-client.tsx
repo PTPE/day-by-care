@@ -1,18 +1,15 @@
-import { useSearchParams } from 'next/navigation';
-
 import fillMissingServiceDates from '@/utils/fill-missing-service-dates';
 import { getMonthRange } from '@/utils/get-month-range';
 import getTotalServiceHours from '@/utils/calculate-total-service-time-in-hours';
 import { ServiceTime } from '@/types/client';
+import useReportUrlParams from '@/features/report/hooks/useReportUrlParams';
 
 type Props = {
   serviceTime: ServiceTime[];
 };
 
 export default function ServiceTimePerClient({ serviceTime }: Props) {
-  const searchParams = useSearchParams();
-  const year = Number(searchParams.get('year')) || new Date().getFullYear();
-  const month = Number(searchParams.get('month')) || new Date().getMonth() + 1;
+  const { year, month } = useReportUrlParams();
 
   const { startDate, endDate } = getMonthRange(year, month);
 
@@ -35,17 +32,29 @@ export default function ServiceTimePerClient({ serviceTime }: Props) {
               end: time.end || '',
             }))
           );
+          const hasMissingCheckout = day.serviceTime.some(
+            (time) => time.start && !time.end
+          );
 
           return (
             <div
               key={day.date}
-              className="flex items-center justify-center min-w-[20px] text-sm"
+              className="flex items-center justify-center w-[20px] min-w-[20px] text-sm"
             >
-              {thisDayServiceHours === 0 ? (
-                <div className="text-destructive">x</div>
-              ) : (
-                thisDayServiceHours
+              {hasMissingCheckout && (
+                <div
+                  className="text-destructive text-[10px] leading-tight text-center"
+                  title="未簽退"
+                >
+                  未簽退
+                </div>
               )}
+              {!hasMissingCheckout && thisDayServiceHours === 0 && (
+                <div className="text-destructive">x</div>
+              )}
+              {!hasMissingCheckout &&
+                thisDayServiceHours !== 0 &&
+                thisDayServiceHours}
             </div>
           );
         })}

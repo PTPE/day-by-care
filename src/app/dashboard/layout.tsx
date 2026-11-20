@@ -1,10 +1,8 @@
-'use client';
-
 import Header from '@/ui/header';
 import Navigation from '@/ui/navigation';
 import ThemeToggler from '@/ui/themeToggler';
 
-export default function RootLayout({
+export default function DashboardLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;

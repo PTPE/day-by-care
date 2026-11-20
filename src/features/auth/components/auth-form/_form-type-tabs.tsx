@@ -1,4 +1,4 @@
-import { FormType } from '@/features/auth/components/auth-form/auth-form';
+import type { FormType } from './_types';
 
 type Props = {
   formType: FormType;

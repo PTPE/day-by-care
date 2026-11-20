@@ -1,17 +1,24 @@
 'use client';
 
 import getDaysFromSchedules from '@/features/dashboard/utils/getDaysFromSchedule';
-import { getThisWeekDateRange } from '@/features/dashboard/utils/getThisWeekDateRange';
 import { useGetSchedules } from '@/hooks/query';
 
 import DayItem from './day-item';
 
 type Props = {
   selectedClientId: string;
+  /** 以下三者由伺服器以台北時間算一次後傳入，避免伺服器與瀏覽器時區不同而算出不同的週 */
+  startOfThisWeek: string;
+  endOfThisWeek: string;
+  today: string;
 };
 
-export default function WeekSchedule({ selectedClientId }: Props) {
-  const { startOfThisWeek, endOfThisWeek } = getThisWeekDateRange();
+export default function WeekSchedule({
+  selectedClientId,
+  startOfThisWeek,
+  endOfThisWeek,
+  today,
+}: Props) {
   const { data: schedules } = useGetSchedules({
     startDate: startOfThisWeek,
     endDate: endOfThisWeek,
@@ -21,7 +28,8 @@ export default function WeekSchedule({ selectedClientId }: Props) {
   const days = getDaysFromSchedules(
     schedules || [],
     selectedClientId,
-    startOfThisWeek
+    startOfThisWeek,
+    today
   );
 
   return (

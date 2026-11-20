@@ -2,8 +2,6 @@
 
 import { useRef, useState } from 'react';
 
-import { useSearchParams } from 'next/navigation';
-
 import SelectExportClient from '@/components/select-export-client';
 import {
   useGetClients,
@@ -16,21 +14,22 @@ import PreviewSelectedClient from '@/components/preview-selected-client';
 import Button from '@/ui/button';
 import IbonPrintDialog from '@/components/ibon-print-dialog.tsx';
 import { IbonPrintDialogRef } from '@/components/ibon-print-dialog.tsx/ibon-print-dialog';
-import downloadPdf from '@/utils/download-pdf';
-import pdfToBuffer from '@/utils/pdf-to-buffers';
+import { downloadPdf, pdfToBase64 } from '@/utils/pdf';
 import LoadingSpinner from '@/ui/loading-spinner';
+import useReportUrlParams from '@/features/report/hooks/useReportUrlParams';
 
-import ReportPdf from './_report-pdf';
+import ReportPdf, { MAX_CLIENTS_PER_REPORT } from './_report-pdf';
 
 export default function ExportSection() {
   const ibonPrintDialogRef = useRef<IbonPrintDialogRef>(null);
   const [selectedClients, setSelectedClients] = useState<Client[]>([]);
   const [pincode, setPincode] = useState('');
   const [expiryDate, setExpiryDate] = useState('');
+  const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
+  const [exportError, setExportError] = useState('');
+  const [selectLimitMessage, setSelectLimitMessage] = useState('');
 
-  const searchParams = useSearchParams();
-  const year = Number(searchParams.get('year')) || new Date().getFullYear();
-  const month = Number(searchParams.get('month')) || new Date().getMonth() + 1;
+  const { year, month } = useReportUrlParams();
 
   const { startDate, endDate } = getMonthRange(year, month);
 
@@ -47,6 +46,7 @@ export default function ExportSection() {
   const {
     mutate: uploadFileToIbonAndSendNotifyEmail,
     isPending: isUploadingFileToIbon,
+    error: uploadError,
   } = useUploadFileToIbonAndSendNotifyEmail({
     onSuccessCb: (data) => {
       setPincode(data.pincode);
@@ -67,35 +67,76 @@ export default function ExportSection() {
     const newClient = clients?.find((client) => client.clientId === clientId);
     if (!newClient) return;
 
-    setSelectedClients((prev) => {
-      if (prev.some((client) => client.clientId === clientId))
-        return prev.filter((client) => client.clientId !== clientId);
-      return [...prev, newClient];
-    });
+    const isSelected = selectedClients.some(
+      (client) => client.clientId === clientId
+    );
+
+    if (isSelected) {
+      setSelectLimitMessage('');
+      setSelectedClients((prev) =>
+        prev.filter((client) => client.clientId !== clientId)
+      );
+      return;
+    }
+
+    if (selectedClients.length >= MAX_CLIENTS_PER_REPORT) {
+      setSelectLimitMessage(
+        `一份報表最多選擇 ${MAX_CLIENTS_PER_REPORT} 位個案`
+      );
+      return;
+    }
+
+    setSelectedClients((prev) => [...prev, newClient]);
   };
 
-  function handleDownloadPdf() {
-    const downloadPdfId = `report-${year}-${month}`;
-    downloadPdf([downloadPdfId], 'p');
+  const isExporting = isGeneratingPdf || isUploadingFileToIbon;
+
+  async function handleDownloadPdf() {
+    if (isExporting) return;
+
+    setExportError('');
+    setIsGeneratingPdf(true);
+
+    try {
+      const downloadPdfId = `report-${year}-${month}`;
+      await downloadPdf([downloadPdfId], `${downloadPdfId}.pdf`, {
+        orientation: 'p',
+      });
+    } catch {
+      setExportError('PDF 下載失敗，請稍後再試。');
+    } finally {
+      setIsGeneratingPdf(false);
+    }
   }
 
   async function handleIbonPrint() {
-    const downloadPdfId = `report-${year}-${month}`;
-    const buffer = await pdfToBuffer([downloadPdfId]);
+    if (isExporting) return;
 
-    if (!buffer) {
-      throw new Error('PDF 生成失敗');
+    setExportError('');
+    setIsGeneratingPdf(true);
+
+    try {
+      const downloadPdfId = `report-${year}-${month}`;
+      const buffer = await pdfToBase64([downloadPdfId]);
+
+      if (!buffer) {
+        throw new Error('PDF 生成失敗');
+      }
+
+      uploadFileToIbonAndSendNotifyEmail({
+        bufferArr: [buffer],
+        fileName: `report-${year}-${month}.pdf`,
+      });
+    } catch {
+      setExportError('PDF 生成失敗，請稍後再試。');
+    } finally {
+      setIsGeneratingPdf(false);
     }
-
-    uploadFileToIbonAndSendNotifyEmail({
-      bufferArr: [buffer],
-      fileName: `report-${year}-${month}.pdf`,
-    });
   }
 
   return (
     <div className="space-y-5">
-      {isUploadingFileToIbon && <LoadingSpinner />}
+      {isExporting && <LoadingSpinner />}
 
       <div className="flex items-center gap-2 text-primary text-lg font-bold">
         <span className="icon-[material-symbols--calendar-month-outline]" />
@@ -110,24 +151,36 @@ export default function ExportSection() {
         onHandleSelectClient={handleSelectedClients}
       />
 
+      {selectLimitMessage && (
+        <p className="text-red-500 text-sm" role="alert">
+          {selectLimitMessage}
+        </p>
+      )}
+
       <PreviewSelectedClient selectedSchedules={selectedClientSchedule || []} />
+
+      {(exportError || uploadError) && (
+        <p className="text-red-500 text-sm text-center" role="alert">
+          {exportError || '上傳至 ibon 失敗，請稍後再試。'}
+        </p>
+      )}
 
       <div className="flex justify-around">
         <Button
           className="text-sm"
           variant="accent"
           onClick={() => handleDownloadPdf()}
-          disabled={selectedClientSchedule?.length === 0}
+          disabled={selectedClientSchedule?.length === 0 || isExporting}
         >
           下載PDF
         </Button>
 
         <Button
-          disabled={selectedClientSchedule?.length === 0}
+          disabled={selectedClientSchedule?.length === 0 || isExporting}
           className="text-sm"
           onClick={() => handleIbonPrint()}
         >
-          至iBon列印
+          {isExporting ? '處理中...' : '至iBon列印'}
         </Button>
 
         <IbonPrintDialog

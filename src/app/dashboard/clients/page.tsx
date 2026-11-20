@@ -1,15 +1,20 @@
 import Link from 'next/link';
 import { HydrationBoundary, dehydrate } from '@tanstack/react-query';
+import { cookies } from 'next/headers';
 
 import Button from '@/ui/button';
 import SearchClient from '@/features/client/components/search-client';
 import ClientList from '@/features/client/components/client-list/client-list';
-import { queryClient, usePrefetchClients } from '@/hooks/prefetch-queries';
+import getQueryClient from '@/utils/get-query-client';
+import createSupabaseServer from '@/utils/supabase/supabase-server';
+import { prefetchClients } from '@/services/prefetch';
 
 export default async function Clients() {
-  const { prefetchClients } = usePrefetchClients();
+  const queryClient = getQueryClient();
+  const supabase = createSupabaseServer(cookies());
 
-  await prefetchClients();
+  // ClientList 以 { clientName: '' } 查詢，正規化後與 {} 為同一個 key
+  await prefetchClients(queryClient, supabase);
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>

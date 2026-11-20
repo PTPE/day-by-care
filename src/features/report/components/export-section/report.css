@@ -1,9 +1,9 @@
-th {
+:where(.report-pdf-table) th {
   padding-bottom: 12px;
 }
 
-td,
-th {
+:where(.report-pdf-table) td,
+:where(.report-pdf-table) th {
   padding: 0px 24px;
   padding-bottom: 12px;
 }

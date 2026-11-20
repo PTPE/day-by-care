@@ -43,7 +43,7 @@ function Calendar({
             : '[&:has([aria-selected])]:rounded-md'
         ),
         day: cn(
-          'w-10 h-10 font-normal aria-selected:bg-accent aria-selected:text-accent-foreground border-none rounded-full'
+          'w-10 h-10 font-normal text-popover-foreground aria-selected:bg-accent aria-selected:text-accent-foreground border-none rounded-full'
         ),
         day_button:
           'w-full h-full aspect-square font-normal aria-selected:bg-primary',
@@ -58,7 +58,9 @@ function Calendar({
         day_range_middle:
           'aria-selected:bg-accent aria-selected:text-accent-foreground',
         day_hidden: 'invisible',
-        weekday: 'border-none',
+        weekday: 'border-none text-muted-foreground',
+        outside: 'opacity-50',
+        chevron: 'fill-popover-foreground',
         ...classNames,
       }}
       {...props}

@@ -1,4 +1,4 @@
-import { addDays, format } from 'date-fns';
+import { addDays, format, parseISO } from 'date-fns';
 import { zhTW } from 'date-fns/locale';
 
 import { ServiceTime, Schedule } from '@/types/client';
@@ -15,7 +15,8 @@ type Day = {
 export default function getDaysFromSchedules(
   schedules: Schedule[],
   selectedClientId: string,
-  startOfThisWeek: string
+  startOfThisWeek: string,
+  today: string
 ): Day[] {
   const days: Day[] = [];
 
@@ -33,12 +34,13 @@ export default function getDaysFromSchedules(
     serviceTimeByDate[st.date].push(st);
   });
 
-  const startDate = new Date(startOfThisWeek);
+  // parseISO 會當成本地午夜；new Date('yyyy-MM-dd') 會被當成 UTC 午夜而在負時區差一天
+  const startDate = parseISO(startOfThisWeek);
 
   for (let i = 0; i < 7; i += 1) {
     const date = addDays(startDate, i);
     const dateInSQL = format(date, 'yyyy-MM-dd');
-    const isToday = format(new Date(), 'yyyy-MM-dd') === dateInSQL;
+    const isToday = today === dateInSQL;
 
     if (serviceTimeByDate[dateInSQL]) {
       days.push({

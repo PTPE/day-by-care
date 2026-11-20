@@ -28,7 +28,11 @@ export default function SignUp() {
     resolver: zodResolver(signUpSchema),
   });
 
-  const { mutate: signUp, isPending: isSigningUp } = useSignUp({
+  const {
+    mutate: signUp,
+    isPending: isSigningUp,
+    error: signUpError,
+  } = useSignUp({
     onSuccessCb: () => {
       signUpNotificationDialogRef.current?.open();
       reset();
@@ -97,6 +101,10 @@ export default function SignUp() {
           <p className="text-red-500 text-sm">
             {errors.confirmPassword.message}
           </p>
+        )}
+
+        {signUpError && (
+          <p className="text-red-500 text-sm">{signUpError.message}</p>
         )}
 
         <Button type="submit" className="w-full py-5">

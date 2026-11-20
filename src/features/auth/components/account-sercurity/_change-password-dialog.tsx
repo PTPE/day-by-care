@@ -97,4 +97,6 @@ const ChangePasswordDialog = forwardRef<ChangePasswordDialogRef>((_, ref) => {
   );
 });
 
+ChangePasswordDialog.displayName = 'ChangePasswordDialog';
+
 export default ChangePasswordDialog;

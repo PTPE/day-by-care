@@ -2,16 +2,15 @@
 
 'use client';
 
+import { useEffect, useState } from 'react';
+
 import { z } from 'zod';
 import { FormProvider, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { DayOfWeek as DayOfWeekType } from '@/features/schedule/types';
 import { weekScheduleSchema } from '@/features/schedule/schema/week-schedule-schema';
-import {
-  // getValidMonthScheduleServiceTime,
-  weekScheduleToMonthSchedule,
-} from '@/features/schedule/utils';
+import { weekScheduleToMonthSchedule } from '@/features/schedule/utils';
 import Button from '@/ui/button';
 import LoadingSpinner from '@/ui/loading-spinner';
 import { useScheduleUrlParams } from '@/features/schedule/hooks/useScheduleUrlParams';
@@ -29,7 +28,11 @@ const defaultValues = {
   [DayOfWeekType.SUNDAY]: [],
 };
 
+const EMPTY_TEMPLATE_MESSAGE = '請至少填寫一個時段';
+
 export default function WeekSchedule() {
+  const [formMessage, setFormMessage] = useState('');
+
   const methods = useForm({
     defaultValues,
     resolver: zodResolver(weekScheduleSchema),
@@ -37,12 +40,26 @@ export default function WeekSchedule() {
 
   const { year, month, clientId } = useScheduleUrlParams();
 
-  const { mutate: updateSchedule, isPending: isUpdating } =
-    useUpdateServiceTimeByDay({
-      onSuccessCb: () => {
-        methods.reset(defaultValues);
-      },
+  const {
+    mutate: updateSchedule,
+    isPending: isUpdating,
+    error: updateError,
+  } = useUpdateServiceTimeByDay({
+    onSuccessCb: () => {
+      methods.reset(defaultValues);
+      setFormMessage('已套用至月班表');
+    },
+  });
+
+  // 使用者開始修改時段後，清掉「請至少填寫一個時段」的提示
+  useEffect(() => {
+    const subscription = methods.watch(() => {
+      setFormMessage((message) =>
+        message === EMPTY_TEMPLATE_MESSAGE ? '' : message
+      );
     });
+    return () => subscription.unsubscribe();
+  }, [methods]);
 
   if (!year || !month || !clientId) return null;
 
@@ -53,8 +70,13 @@ export default function WeekSchedule() {
       weekSchedule: data,
     });
 
-    // const validMonthSchedule = getValidMonthScheduleServiceTime(monthSchedule);
+    // 空白時段已在 weekScheduleToMonthSchedule 略過；全部空白就不送出，避免清空整月
+    if (!monthSchedule.length) {
+      setFormMessage(EMPTY_TEMPLATE_MESSAGE);
+      return;
+    }
 
+    setFormMessage('');
     updateSchedule({
       clientId,
       serviceTimePerDay: monthSchedule,
@@ -93,7 +115,11 @@ export default function WeekSchedule() {
           <Button
             variant="outline"
             className="w-fit border-line"
-            onClick={() => methods.reset(defaultValues)}
+            disabled={isUpdating}
+            onClick={() => {
+              methods.reset(defaultValues);
+              setFormMessage('');
+            }}
           >
             <div className="icon-[solar--trash-bin-minimalistic-outline]" />
             清除所有時段
@@ -102,11 +128,19 @@ export default function WeekSchedule() {
             className="w-[200px] self-center"
             variant="accent"
             type="submit"
+            disabled={isUpdating}
           >
             <div className="icon-[uil--schedule]" />
             一鍵套用至月班表
           </Button>
         </div>
+
+        {updateError && (
+          <p className="text-red-500 text-sm">套用失敗，請稍後再試。</p>
+        )}
+        {!updateError && formMessage && (
+          <p className="text-sm text-muted-foreground">{formMessage}</p>
+        )}
       </form>
     </FormProvider>
   );

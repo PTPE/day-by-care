@@ -22,7 +22,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="zh-Hant-TW" suppressHydrationWarning>
       <body className={`${inter.className}`}>
         <TanstakeProvider>
           <ThemeProvider attribute="class">{children}</ThemeProvider>

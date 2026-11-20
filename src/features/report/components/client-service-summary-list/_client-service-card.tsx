@@ -23,8 +23,10 @@ export default function ClientServiceCard({ schedule, client }: Props) {
 
   const totalHours = calculateTotalServiceHours(schedule.serviceTime);
 
-  const serviceDay = new Set(schedule.serviceTime.map((time) => time.date))
-    .size;
+  // 只計算有實際簽到的日期，空白列不算服務天數
+  const serviceDay = new Set(
+    schedule.serviceTime.filter((time) => time.start).map((time) => time.date)
+  ).size;
 
   return (
     <>
@@ -58,7 +60,7 @@ export default function ClientServiceCard({ schedule, client }: Props) {
 
       <ClientServiceDetailDialog
         ref={clientServiceDetailDialogRef}
-        clientId={client.clientId}
+        schedule={schedule}
         clientName={client.clientName}
         totalServiceHours={totalHours}
       />

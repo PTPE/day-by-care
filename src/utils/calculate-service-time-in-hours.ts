@@ -1,3 +1,5 @@
+import { timeToMinutes } from './time-range';
+
 type Params = {
   date: string;
   start: string;
@@ -13,12 +15,14 @@ export function calculateServiceTimeLengthInHours({
     return 0;
   }
 
-  const serviceStartTimeDate = new Date(`${date} ${start}`);
-  const serviceEndTimeDate = new Date(`${date} ${end}`);
+  const startMinutes = timeToMinutes(start);
+  const endMinutes = timeToMinutes(end);
 
-  const rawDiffInHours =
-    (serviceEndTimeDate.getTime() - serviceStartTimeDate.getTime()) /
-    (1000 * 60 * 60);
+  if (startMinutes === null || endMinutes === null) {
+    return 0;
+  }
+
+  const rawDiffInHours = (endMinutes - startMinutes) / 60;
 
   const rounded = Math.round(rawDiffInHours * 10) / 10;
 

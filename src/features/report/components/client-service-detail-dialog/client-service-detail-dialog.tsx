@@ -7,16 +7,15 @@ import {
   DialogTitle,
 } from '@/ui/dialog';
 import useReportUrlParams from '@/features/report/hooks/useReportUrlParams';
-import LoadingSpinner from '@/ui/loading-spinner';
-import { useGetSchedules } from '@/hooks/query';
 import { getServiceLogByDay } from '@/features/report/utils';
-import { getMonthRange } from '@/utils/get-month-range';
+import { Schedule } from '@/types/client';
 
 import ServiceLogPerDay from './_service-log-per-day';
 
 type Props = {
   clientName: string;
-  clientId: string;
+  /** 由報表卡片傳入該個案當月的班表，避免每張卡片各自查詢 */
+  schedule?: Schedule;
   totalServiceHours: number;
 };
 
@@ -28,7 +27,7 @@ export type ClientServiceDetailDialogRef = {
 const ClientServiceDetailDialog = forwardRef<
   ClientServiceDetailDialogRef,
   Props
->(({ clientId, totalServiceHours, clientName }, ref) => {
+>(({ schedule, totalServiceHours, clientName }, ref) => {
   const [open, setOpen] = useState(false);
 
   useImperativeHandle(ref, () => ({
@@ -38,39 +37,31 @@ const ClientServiceDetailDialog = forwardRef<
 
   const { year, month } = useReportUrlParams();
 
-  const { startDate, endDate } = getMonthRange(year, month);
-
-  const { data: schedules, isLoading } = useGetSchedules({
-    startDate,
-    endDate,
-    clientIds: [clientId],
-  });
-
-  if (!schedules) return null;
-
-  const serviceLogs = getServiceLogByDay(schedules?.[0]);
+  const serviceLogs = schedule ? getServiceLogByDay(schedule) : [];
 
   return (
-    <>
-      {isLoading && <LoadingSpinner />}
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogDescription />
-        <DialogContent className="w-[95%] rounded-lg max-h-[90vh] overflow-y-auto">
-          <DialogTitle className="text-primary font-bold text-lg">
-            {clientName}-{year}年{month}月
-          </DialogTitle>
-          <div className="flex justify-between items-center">
-            <div className="font-bold text-lg">服務記錄</div>
-            <div className="bg-accent text-primary-foreground rounded-lg px-2 py-1">
-              總時數：{totalServiceHours}小時
-            </div>
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogDescription />
+      <DialogContent className="w-[95%] rounded-lg max-h-[90vh] overflow-y-auto">
+        <DialogTitle className="text-primary font-bold text-lg">
+          {clientName}-{year}年{month}月
+        </DialogTitle>
+        <div className="flex justify-between items-center">
+          <div className="font-bold text-lg">服務記錄</div>
+          <div className="bg-accent text-primary-foreground rounded-lg px-2 py-1">
+            總時數：{totalServiceHours}小時
           </div>
-          {serviceLogs?.map((log) => (
-            <ServiceLogPerDay key={log.date} serviceLog={log} />
-          ))}
-        </DialogContent>
-      </Dialog>
-    </>
+        </div>
+        {serviceLogs.length === 0 && (
+          <div className="text-muted-foreground text-center">
+            本月尚無服務記錄
+          </div>
+        )}
+        {serviceLogs.map((log) => (
+          <ServiceLogPerDay key={log.date} serviceLog={log} />
+        ))}
+      </DialogContent>
+    </Dialog>
   );
 });
 

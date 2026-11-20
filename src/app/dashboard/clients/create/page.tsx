@@ -6,7 +6,7 @@ import { clientFormSchema } from '@/features/client/schema/client-form-schema';
 const defaultValues = {
   clientIcon: '',
   clientName: '',
-  birthday: new Date().toISOString(),
+  birthday: '',
   address: '',
   emergencyContact: '',
   emergencyContactPhone: '',

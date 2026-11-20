@@ -3,6 +3,7 @@
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { format } from 'date-fns';
 import { useParams, useRouter } from 'next/navigation';
 
 import Label from '@/ui/label';
@@ -16,9 +17,10 @@ import {
   useCreateClient,
   useUpdateClient,
 } from '@/features/client/hooks/query';
-import routes from '@/const/routes';
+import { routes } from '@/const/routes';
 import LoadingSpinner from '@/ui/loading-spinner';
 import { IncomeCategory, ServiceItemIds } from '@/types/client';
+import { incomeCategoryMap } from '@/const/income-category';
 import {
   Select,
   SelectContent,
@@ -47,17 +49,29 @@ export default function ClientForm({ defaultValues }: Props) {
   const params = useParams();
   const isEdit = !!params.clientId;
 
-  const { mutate: createClient, isPending: isCreating } = useCreateClient({
+  const {
+    mutate: createClient,
+    isPending: isCreating,
+    error: createError,
+  } = useCreateClient({
     onSuccessCb: () => {
       router.push(routes.Clients());
     },
   });
 
-  const { mutate: updateClient, isPending: isUpdating } = useUpdateClient({
+  const {
+    mutate: updateClient,
+    isPending: isUpdating,
+    error: updateError,
+  } = useUpdateClient({
     onSuccessCb: () => {
       router.push(routes.Clients());
     },
   });
+
+  const isSubmitting = isCreating || isUpdating;
+  const submitError = createError || updateError;
+  const birthday = watch('birthday');
 
   const onSubmit = async (data: z.infer<typeof clientFormSchema>) => {
     if (isEdit) {
@@ -69,7 +83,7 @@ export default function ClientForm({ defaultValues }: Props) {
 
   return (
     <>
-      {(isCreating || isUpdating) && <LoadingSpinner />}
+      {isSubmitting && <LoadingSpinner />}
       <form
         className="flex flex-col gap-5 rounded-lg"
         onSubmit={handleSubmit(onSubmit)}
@@ -100,8 +114,12 @@ export default function ClientForm({ defaultValues }: Props) {
             <br />
             <DatePicker
               className="bg-secondary border-border w-full"
+              value={birthday ? new Date(birthday) : null}
+              placeholder="請選擇生日"
               onChange={(date) => {
-                setValue('birthday', new Date(date).toISOString());
+                setValue('birthday', format(date, 'yyyy-MM-dd'), {
+                  shouldValidate: true,
+                });
               }}
             />
             <p className="text-red-500 text-sm">{errors.birthday?.message}</p>
@@ -132,9 +150,9 @@ export default function ClientForm({ defaultValues }: Props) {
             <Label>CMS 級數</Label>
             <Select
               onValueChange={(value) => {
-                setValue('cms', value);
+                setValue('cms', value, { shouldValidate: true });
               }}
-              defaultValue={watch('cms')}
+              value={watch('cms') || undefined}
             >
               <div className="flex items-center gap-2">
                 <SelectTrigger className="bg-secondary">
@@ -159,9 +177,9 @@ export default function ClientForm({ defaultValues }: Props) {
             <Label>身份別</Label>
             <Select
               onValueChange={(value: IncomeCategory) => {
-                setValue('incomeCategory', value);
+                setValue('incomeCategory', value, { shouldValidate: true });
               }}
-              defaultValue={watch('incomeCategory')}
+              value={watch('incomeCategory') || undefined}
             >
               <div className="flex items-center gap-2">
                 <SelectTrigger className="bg-secondary">
@@ -170,9 +188,11 @@ export default function ClientForm({ defaultValues }: Props) {
               </div>
 
               <SelectContent>
-                <SelectItem value="general">一般戶（16%）</SelectItem>
-                <SelectItem value="mid-low">中低戶（5%）</SelectItem>
-                <SelectItem value="low">低收（0%）</SelectItem>
+                {Object.entries(incomeCategoryMap).map(([value, label]) => (
+                  <SelectItem key={value} value={value}>
+                    {label}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
             <p className="text-red-500 text-sm">
@@ -183,10 +203,11 @@ export default function ClientForm({ defaultValues }: Props) {
             <Label>重點看視對象</Label>
             <Select
               onValueChange={(value) => {
-                const isHighRisk = value === 'yes';
-                setValue('isHighRisk', isHighRisk);
+                setValue('isHighRisk', value === 'yes', {
+                  shouldValidate: true,
+                });
               }}
-              defaultValue={watch('incomeCategory') ? 'yes' : 'no'}
+              value={watch('isHighRisk') ? 'yes' : 'no'}
             >
               <div className="flex items-center gap-2">
                 <SelectTrigger className="bg-secondary">
@@ -214,7 +235,9 @@ export default function ClientForm({ defaultValues }: Props) {
             <Label>服務項目</Label>
             <ClientServiceSelect
               onChange={(serviceIds: ServiceItemIds[]) => {
-                setValue('serviceItemIds', serviceIds);
+                setValue('serviceItemIds', serviceIds, {
+                  shouldValidate: true,
+                });
               }}
               serviceItemsIds={watch('serviceItemIds') || []}
             />
@@ -257,11 +280,18 @@ export default function ClientForm({ defaultValues }: Props) {
           </div>
         </div>
 
+        {submitError && (
+          <p className="text-red-500 text-sm text-center" role="alert">
+            {isEdit ? '更新' : '新增'}個案失敗，請稍後再試。
+          </p>
+        )}
+
         <div className="flex gap-5 mb-5">
           <Button
             variant="ghost"
             className="w-full border border-border"
-            type="submit"
+            type="button"
+            onClick={() => router.back()}
           >
             取消
           </Button>
@@ -269,6 +299,7 @@ export default function ClientForm({ defaultValues }: Props) {
             type="submit"
             variant="accent"
             className="w-full text-primary-foreground"
+            disabled={isSubmitting}
           >
             確定
           </Button>

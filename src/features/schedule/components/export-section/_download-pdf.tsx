@@ -1,59 +1,65 @@
+import { Fragment } from 'react';
+
 import { Client, Schedule } from '@/types/client';
 import { getMonthRange } from '@/utils/get-month-range';
 import fillMissingServiceDates from '@/utils/fill-missing-service-dates';
 
-import FirstHalfSchedulePdf from './_first-half-schedule-pdf';
-import SecondHalfSchedulePdf from './_second-half-schedule-pdf';
+import SchedulePdf from './_schedule-pdf';
+
+export type ClientWithSchedule = {
+  client: Client;
+  schedule: Schedule;
+};
 
 type Props = {
   year: number;
   month: number;
-  selectedClientSchedule: Schedule[];
-  selectedClients: Client[];
+  /** 已依 clientId 配對好的個案與班表 */
+  items: ClientWithSchedule[];
 };
 
-export default function DownloadPdf({
-  year,
-  month,
-  selectedClientSchedule,
-  selectedClients,
-}: Props) {
-  if (!selectedClients.length || !selectedClientSchedule.length) return null;
+/** 取 yyyy-MM-dd 字串的「日」，不經過 Date 以免受時區影響 */
+function getDayOfMonth(date: string) {
+  return Number(date.slice(8, 10));
+}
+
+export default function DownloadPdf({ year, month, items }: Props) {
+  if (!items.length) return null;
 
   const { startDate, endDate } = getMonthRange(year, month);
 
   return (
     <div>
-      {selectedClientSchedule.map((schedule, i) => {
+      {items.map(({ client, schedule }) => {
         const filledServiceTime = fillMissingServiceDates(
           startDate,
           endDate,
           schedule.serviceTime
         );
-        const firstHalfMonthSchedule = filledServiceTime.filter((item) => {
-          const day = new Date(item.date).getDate();
-          return day >= 1 && day <= 15;
-        });
-
-        const secondHalfMonthSchedule = filledServiceTime.filter((item) => {
-          const day = new Date(item.date).getDate();
-          return day >= 16;
-        });
+        const firstHalfMonthSchedule = filledServiceTime.filter(
+          (item) => getDayOfMonth(item.date) <= 15
+        );
+        const secondHalfMonthSchedule = filledServiceTime.filter(
+          (item) => getDayOfMonth(item.date) >= 16
+        );
 
         return (
-          <>
-            <FirstHalfSchedulePdf
+          <Fragment key={client.clientId}>
+            <SchedulePdf
+              half="first"
               year={year}
               month={month}
-              client={selectedClients[i]}
+              client={client}
               serviceTime={firstHalfMonthSchedule}
             />
-
-            <SecondHalfSchedulePdf
-              client={selectedClients[i]}
+            <SchedulePdf
+              half="second"
+              year={year}
+              month={month}
+              client={client}
               serviceTime={secondHalfMonthSchedule}
             />
-          </>
+          </Fragment>
         );
       })}
     </div>

@@ -5,86 +5,86 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { cookies, headers } from 'next/headers';
 
-import signUpSchema from '@/modules/signUp';
-import signInSchema from '@/modules/signIn';
-import useSupabaseServer from '@/utils/supabase/supabase-server';
+import signUpSchema from '@/features/auth/modules/sign-up';
+import signInSchema from '@/features/auth/modules/sign-in';
+import createSupabaseServer from '@/utils/supabase/supabase-server';
 
-export async function signUp(data: z.infer<typeof signUpSchema>) {
-  // eslint-disable-next-line react-hooks/rules-of-hooks
-  const supabaseClient = useSupabaseServer(cookies());
+export type AuthActionResult = { error: string | null };
 
-  const isValid = signUpSchema.safeParse({
-    email: data.email,
-    password: data.password,
-    confirmPassword: data.confirmPassword,
-    firstName: data.firstName,
-    lastName: data.lastName,
-  });
+/**
+ * 站台的絕對網址，用來組 OAuth / Email 驗證的導回網址。
+ * 優先用 NEXT_PUBLIC_SITE_URL；未設定時才退回 request header（Supabase 仍會以
+ * Dashboard 的 Redirect URLs 白名單把關）。
+ */
+function getSiteUrl() {
+  const fromEnv = process.env.NEXT_PUBLIC_SITE_URL;
+  if (fromEnv) return fromEnv.replace(/\/+$/, '');
 
-  if (!isValid.success) {
-    redirect('/error');
+  const headersList = headers();
+  const host = headersList.get('x-forwarded-host') ?? headersList.get('host');
+  const protocol = headersList.get('x-forwarded-proto') ?? 'http';
+  return `${protocol}://${host}`;
+}
+
+export async function signUp(
+  data: z.infer<typeof signUpSchema>
+): Promise<AuthActionResult> {
+  const parsed = signUpSchema.safeParse(data);
+
+  if (!parsed.success) {
+    return { error: '輸入資料格式不正確' };
   }
 
+  const supabaseClient = createSupabaseServer(cookies());
+  const { email, password, firstName, lastName } = parsed.data;
+
   const { error } = await supabaseClient.auth.signUp({
-    email: data.email,
-    password: data.password,
+    email,
+    password,
     options: {
-      emailRedirectTo: 'api/auth/callback',
-      data: {
-        firstName: data.firstName,
-        lastName: data.lastName,
-      },
+      emailRedirectTo: `${getSiteUrl()}/api/auth/callback`,
+      data: { firstName, lastName },
     },
   });
 
   if (error) {
-    redirect('/error');
+    return { error: '註冊失敗，請確認資料或稍後再試' };
   }
 
   revalidatePath('/', 'layout');
-  redirect('/');
+  return { error: null };
 }
 
 export type SignInParams = z.infer<typeof signInSchema>;
 
-export async function signIn(data: SignInParams) {
-  // eslint-disable-next-line react-hooks/rules-of-hooks
-  const supabaseClient = useSupabaseServer(cookies());
+export async function signIn(data: SignInParams): Promise<AuthActionResult> {
+  const parsed = signInSchema.safeParse(data);
 
-  const isValid = signInSchema.safeParse({
-    email: data.email,
-    password: data.password,
-  });
-
-  if (!isValid.success) {
-    redirect('/error');
+  if (!parsed.success) {
+    return { error: '輸入資料格式不正確' };
   }
 
+  const supabaseClient = createSupabaseServer(cookies());
+
   const { error } = await supabaseClient.auth.signInWithPassword({
-    email: data.email,
-    password: data.password,
+    email: parsed.data.email,
+    password: parsed.data.password,
   });
 
   if (error) {
-    redirect('/error');
+    return { error: '帳號或密碼錯誤' };
   }
 
   revalidatePath('/', 'layout');
-
-  redirect('/dashboard');
+  return { error: null };
 }
 
 export async function signInWithGoogle() {
-  const headersList = headers();
-  const host = headersList.get('host');
-  const protocol = headersList.get('x-forwarded-proto') || 'http';
-
-  // eslint-disable-next-line react-hooks/rules-of-hooks
-  const supabaseClient = useSupabaseServer(cookies());
+  const supabaseClient = createSupabaseServer(cookies());
 
   const { data, error } = await supabaseClient.auth.signInWithOAuth({
     provider: 'google',
-    options: { redirectTo: `${protocol}://${host}/api/auth/callback` },
+    options: { redirectTo: `${getSiteUrl()}/api/auth/callback` },
   });
 
   if (error) {
@@ -100,8 +100,7 @@ export async function signInWithGoogle() {
 }
 
 export async function signOut() {
-  // eslint-disable-next-line react-hooks/rules-of-hooks
-  const supabaseClient = useSupabaseServer(cookies());
+  const supabaseClient = createSupabaseServer(cookies());
 
   const { error } = await supabaseClient.auth.signOut();
 
@@ -114,43 +113,57 @@ export async function signOut() {
   redirect('/');
 }
 
-export async function updateUser(data: {
-  password?: string;
-  firstName?: string;
-  lastName?: string;
-}) {
-  // eslint-disable-next-line react-hooks/rules-of-hooks
-  const supabaseClient = useSupabaseServer(cookies());
+const updateUserSchema = z
+  .object({
+    firstName: z.string().trim().min(1).max(50).optional(),
+    lastName: z.string().trim().min(1).max(50).optional(),
+  })
+  .strict();
 
-  const { error } = await supabaseClient.auth.updateUser({
-    data,
-  });
+export async function updateUser(data: z.infer<typeof updateUserSchema>) {
+  const parsed = updateUserSchema.parse(data);
+  const supabaseClient = createSupabaseServer(cookies());
+
+  const {
+    data: { user },
+  } = await supabaseClient.auth.getUser();
+
+  if (!user) {
+    throw new Error('User not authenticated');
+  }
+
+  const { error } = await supabaseClient.auth.updateUser({ data: parsed });
 
   if (error) {
     throw new Error(error.message);
   }
 }
 
-type UpdateUserPasswordParams = {
-  currentPassword: string;
-  newPassword: string;
-};
+const updateUserPasswordSchema = z.object({
+  currentPassword: z.string().min(1).max(72),
+  newPassword: z.string().min(8).max(72),
+});
+
+type UpdateUserPasswordParams = z.infer<typeof updateUserPasswordSchema>;
 
 export async function updateUserPassword(params: UpdateUserPasswordParams) {
-  // eslint-disable-next-line react-hooks/rules-of-hooks
-  const supabaseClient = useSupabaseServer(cookies());
+  const { currentPassword, newPassword } =
+    updateUserPasswordSchema.parse(params);
+  const supabaseClient = createSupabaseServer(cookies());
 
-  const { data: user } = await supabaseClient.auth.getUser();
-  const userId = user.user?.id;
+  const {
+    data: { user },
+  } = await supabaseClient.auth.getUser();
 
-  if (!userId) {
+  if (!user) {
     throw new Error('User not found');
   }
 
+  // user_id 只取自伺服器端驗證過的 session，不接受前端傳入
   const { data, error } = await supabaseClient.rpc('change_password', {
-    current_password: params.currentPassword,
-    new_password: params.newPassword,
-    user_id: userId,
+    current_password: currentPassword,
+    new_password: newPassword,
+    user_id: user.id,
   });
 
   if (error || data === 'incorrect') {

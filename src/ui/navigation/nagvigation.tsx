@@ -1,4 +1,4 @@
-import routes from '@/const/routes';
+import { routes } from '@/const/routes';
 
 import NavigationItem from './_navigation-item';
 

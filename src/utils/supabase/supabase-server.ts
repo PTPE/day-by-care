@@ -3,7 +3,7 @@ import { createServerClient } from '@supabase/ssr';
 
 import { Database } from './database.types';
 
-export default function useSupabaseServer(
+export default function createSupabaseServer(
   cookieStore: ReturnType<typeof cookies>
 ) {
   return createServerClient<Database>(

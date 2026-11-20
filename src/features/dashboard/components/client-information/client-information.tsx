@@ -1,13 +1,19 @@
 'use client';
 
 import { serviceItemMap } from '@/const/service-items';
-import { Client } from '@/types/client';
+import { useGetClients } from '@/hooks/query';
 
 type Props = {
-  selectedClient?: Client;
+  selectedClientId: string;
 };
 
-export default function ClientInformation({ selectedClient }: Props) {
+export default function ClientInformation({ selectedClientId }: Props) {
+  // 由前端快取推導，個案資料被修改後 invalidate 會自動更新
+  const { data: clients } = useGetClients();
+  const selectedClient = clients?.find(
+    (client) => client.clientId === selectedClientId
+  );
+
   if (!selectedClient) {
     return null;
   }

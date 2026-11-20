@@ -6,7 +6,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from '@/ui/collapsible';
-import routes from '@/const/routes';
+import { routes } from '@/const/routes';
 import { serviceItemMap } from '@/const/service-items';
 import { Client } from '@/types/client';
 

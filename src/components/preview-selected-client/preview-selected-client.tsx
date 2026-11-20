@@ -1,4 +1,7 @@
+import { getDaysInMonth } from 'date-fns';
+
 import { Schedule } from '@/types/client';
+import useReportUrlParams from '@/features/report/hooks/useReportUrlParams';
 import calculateTotalServiceInHours from '@/utils/calculate-total-service-time-in-hours';
 
 import ServiceTimePerClient from './_service-time-per-client';
@@ -7,9 +10,13 @@ type Props = {
   selectedSchedules: Schedule[];
 };
 
-const thisMonthDays = Array.from({ length: 31 }, (_, i) => i + 1);
-
 export default function PreviewSelectedClient({ selectedSchedules }: Props) {
+  const { year, month } = useReportUrlParams();
+  // 表頭欄數依當月天數，與資料列（fillMissingServiceDates）一致
+  const thisMonthDays = Array.from(
+    { length: getDaysInMonth(new Date(year, month - 1)) },
+    (_, i) => i + 1
+  );
   const totalHours = calculateTotalServiceInHours(
     selectedSchedules.flatMap((schecule) => schecule.serviceTime)
   );
@@ -29,7 +36,7 @@ export default function PreviewSelectedClient({ selectedSchedules }: Props) {
               {thisMonthDays.map((day) => (
                 <div
                   key={day}
-                  className="flex items-center justify-center min-w-[20px] text-sm"
+                  className="flex items-center justify-center w-[20px] min-w-[20px] text-sm"
                 >
                   {day}
                 </div>

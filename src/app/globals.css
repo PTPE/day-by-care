@@ -17,8 +17,9 @@ body {
   font-family: 'Inter', 'Noto Sans JP', sans-serif;
 }
 
-td,
-th {
+/* 只給匯出用的 PDF 表格（白底黑字）；用 :where 維持原本的低權重，utility class 仍可覆蓋 */
+:where(.pdf-table) td,
+:where(.pdf-table) th {
   color: black;
   border: 1px solid black;
   padding: 8px;

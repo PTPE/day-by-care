@@ -1,6 +1,5 @@
 /* eslint-disable react/no-array-index-key */
 
-import { useSearchParams } from 'next/navigation';
 import { format, parseISO } from 'date-fns';
 import { zhTW } from 'date-fns/locale';
 
@@ -8,20 +7,24 @@ import { Schedule } from '@/types/client';
 import fillMissingServiceDates from '@/utils/fill-missing-service-dates';
 import { getMonthRange } from '@/utils/get-month-range';
 import getTotalServiceHours from '@/utils/calculate-total-service-time-in-hours';
+import useReportUrlParams from '@/features/report/hooks/useReportUrlParams';
 import './report.css';
 
 type Props = {
   schedules: Schedule[];
 };
 
+/** PDF 版面固定 8 欄個案，選擇時由 ExportSection 限制 */
+export const MAX_CLIENTS_PER_REPORT = 8;
+
 export default function ReportPdf({ schedules }: Props) {
-  const searchParams = useSearchParams();
-  const year = Number(searchParams.get('year')) || new Date().getFullYear();
-  const month = Number(searchParams.get('month')) || new Date().getMonth() + 1;
+  const { year, month } = useReportUrlParams();
 
   const { startDate, endDate } = getMonthRange(year, month);
 
-  const clients = schedules.map((schedule) => ({
+  const reportSchedules = schedules.slice(0, MAX_CLIENTS_PER_REPORT);
+
+  const clients = reportSchedules.map((schedule) => ({
     clientName: schedule.clientName,
     serviceTime: fillMissingServiceDates(
       startDate,
@@ -32,29 +35,31 @@ export default function ReportPdf({ schedules }: Props) {
 
   const dates = clients[0]?.serviceTime?.map((item) => item.date) || [];
 
-  const totalHoursPerClient = schedules.map((schedule) => ({
+  const emptyColumnCount = MAX_CLIENTS_PER_REPORT - clients.length;
+
+  const totalHoursPerClient = reportSchedules.map((schedule) => ({
     clientId: schedule.clientId,
     serviceTime: getTotalServiceHours(schedule.serviceTime),
   }));
 
   const totalHous = getTotalServiceHours(
-    schedules.flatMap((schecule) => schecule.serviceTime)
+    reportSchedules.flatMap((schecule) => schecule.serviceTime)
   );
 
   return (
     <table
       id={`report-${year}-${month}`}
-      className="absolute -top-[9999px] -left-[9999px] mt-4 border-collapse border border-black bg-white table-fixed w-full text-center text-black"
+      className="pdf-table report-pdf-table absolute -top-[9999px] -left-[9999px] mt-4 border-collapse border border-black bg-white table-fixed w-full text-center text-black"
     >
       <colgroup>
         <col className="w-[60px]" />
         <col className="w-[60px]" />
-        <col span={8} className="w-[100px]" />
+        <col span={MAX_CLIENTS_PER_REPORT} className="w-[100px]" />
       </colgroup>
 
       <thead>
         <tr>
-          <th scope="col" colSpan={10}>
+          <th scope="col" colSpan={MAX_CLIENTS_PER_REPORT + 2}>
             <div className="flex gap-10 items-center">
               <span className="text-lg">臺北市私立安家居家長照機構</span>
               <span className="text-lg">
@@ -86,7 +91,7 @@ export default function ReportPdf({ schedules }: Props) {
           {clients.map((client) => (
             <td key={client.clientName}>{client.clientName}</td>
           ))}
-          {Array.from({ length: 8 - clients.length }).map((_, i) => (
+          {Array.from({ length: emptyColumnCount }).map((_, i) => (
             <td key={i} />
           ))}
         </tr>
@@ -114,7 +119,7 @@ export default function ReportPdf({ schedules }: Props) {
                   ) || '';
                 return <td key={client.clientName}>{serviceTimeLength}</td>;
               })}
-              {Array.from({ length: 8 - clients.length }).map((_, index) => (
+              {Array.from({ length: emptyColumnCount }).map((_, index) => (
                 <td key={index} />
               ))}
             </tr>
@@ -126,14 +131,14 @@ export default function ReportPdf({ schedules }: Props) {
           {totalHoursPerClient.map((client) => (
             <td key={client.clientId}>{client.serviceTime}</td>
           ))}
-          {Array.from({ length: 8 - clients.length }).map((_, index) => (
+          {Array.from({ length: emptyColumnCount }).map((_, index) => (
             <td key={index} />
           ))}
         </tr>
 
         <tr>
           <td colSpan={2}>總時數</td>
-          <td colSpan={8}>{totalHous}</td>
+          <td colSpan={MAX_CLIENTS_PER_REPORT}>{totalHous}</td>
         </tr>
       </tbody>
     </table>

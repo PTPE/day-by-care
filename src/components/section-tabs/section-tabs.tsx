@@ -30,7 +30,10 @@ export default function SectionTabs({ tabs, defaultTabId }: SectionTabsProps) {
 
   const handleTabChange = (tabId: TabId) => {
     startTransition(() => {
-      router.push(`${pathname}?tab=${tabId}`);
+      // 保留其他 search params（例如 year/month），只替換 tab
+      const params = new URLSearchParams(searchParams);
+      params.set('tab', tabId);
+      router.push(`${pathname}?${params.toString()}`);
     });
   };
 

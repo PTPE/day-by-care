@@ -1,6 +1,3 @@
-import { useState } from 'react';
-
-import Button from '@/ui/button';
 import {
   Select,
   SelectContent,
@@ -18,40 +15,34 @@ type Props = {
   serviceItemsIds: ServiceItemIds[];
 };
 
+const serviceItems = Object.entries(serviceItemMap).map(([key, value]) => ({
+  id: key as ServiceItemIds,
+  name: value,
+}));
+
 export default function ClientServiceSelect({
   onChange,
   serviceItemsIds,
 }: Props) {
-  const [selectedServiceItems, setSelectedServiceItems] =
-    useState<ServiceItemIds[]>(serviceItemsIds);
-
-  const serviceItems = Object.entries(serviceItemMap).map(([key, value]) => ({
-    id: key,
-    name: value,
-  }));
+  const availableItems = serviceItems.filter(
+    (item) => !serviceItemsIds.includes(item.id)
+  );
 
   const handleSelectChange = (value: ServiceItemIds) => {
-    setSelectedServiceItems((prev) => [...prev, value]);
+    if (serviceItemsIds.includes(value)) return;
+    onChange([...serviceItemsIds, value]);
   };
 
   return (
     <div>
-      <Select onValueChange={handleSelectChange}>
-        <div className="flex items-center gap-2">
-          <SelectTrigger className="bg-secondary">
-            <SelectValue placeholder="新增服務項目" />
-          </SelectTrigger>
-          <Button
-            variant="outline"
-            className="aspect-square p-0 text-accent"
-            onClick={() => onChange(selectedServiceItems)}
-          >
-            ＋
-          </Button>
-        </div>
+      {/* value 固定為空字串，選完後回到 placeholder，可以連續新增 */}
+      <Select value="" onValueChange={handleSelectChange}>
+        <SelectTrigger className="bg-secondary">
+          <SelectValue placeholder="新增服務項目" />
+        </SelectTrigger>
 
         <SelectContent>
-          {serviceItems.map((item) => (
+          {availableItems.map((item) => (
             <SelectItem key={item.id} value={item.id}>
               {item.name}
             </SelectItem>
@@ -64,10 +55,7 @@ export default function ClientServiceSelect({
           <ServiceChip
             key={item}
             onDelete={() => {
-              setSelectedServiceItems((prev) =>
-                prev.filter((id) => id !== item)
-              );
-              onChange(selectedServiceItems);
+              onChange(serviceItemsIds.filter((id) => id !== item));
             }}
           >
             {serviceItems.find((service) => service.id === item)?.name}

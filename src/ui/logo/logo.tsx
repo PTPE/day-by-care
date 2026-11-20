@@ -2,7 +2,7 @@ import { DetailedHTMLProps, HTMLAttributes, forwardRef } from 'react';
 
 import { VariantProps, cva } from 'class-variance-authority';
 
-import cn from '@/utils/cn';
+import { cn } from '@/lib/utils';
 import LogoImage from '@/icons/logo.png';
 
 const logoVariants = cva(

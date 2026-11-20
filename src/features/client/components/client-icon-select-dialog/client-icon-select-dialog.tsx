@@ -34,27 +34,25 @@ export default function ClientIconSelectDialog({
         </div>
       </DialogTrigger>
 
-      <DialogContent>
+      <DialogContent className="w-[95%] h-[95%] overflow-auto">
         <DialogHeader>
           <DialogTitle className="text-center mb-5">請選擇案主頭像</DialogTitle>
           <DialogDescription />
-          <DialogContent className="w-[95%] h-[95%] overflow-auto">
-            <div className="flex flex-wrap gap-6">
-              {icons.map((icon: string) => (
-                <button
-                  type="button"
-                  key={icon}
-                  className={`${icon} cursor-pointer text-3xl`}
-                  onClick={() => {
-                    onSelectIcon(icon);
-                    setOpen(false);
-                  }}
-                  aria-label={`Select ${icon}`}
-                />
-              ))}
-            </div>
-          </DialogContent>
         </DialogHeader>
+        <div className="flex flex-wrap gap-6">
+          {icons.map((icon: string) => (
+            <button
+              type="button"
+              key={icon}
+              className={`${icon} cursor-pointer text-3xl`}
+              onClick={() => {
+                onSelectIcon(icon);
+                setOpen(false);
+              }}
+              aria-label={`Select ${icon}`}
+            />
+          ))}
+        </div>
       </DialogContent>
     </Dialog>
   );

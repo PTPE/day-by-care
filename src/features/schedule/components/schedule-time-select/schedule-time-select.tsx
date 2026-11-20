@@ -13,21 +13,26 @@ import {
 } from '@/ui/select';
 import LoadingSpinner from '@/ui/loading-spinner';
 
-export default function ScheduleTimeSelect() {
+type Props = {
+  /** 伺服器以台北時間算出的本年、本月，URL 沒帶參數時使用 */
+  defaultYear: number;
+  defaultMonth: number;
+};
+
+export default function ScheduleTimeSelect({
+  defaultYear,
+  defaultMonth,
+}: Props) {
   const [isPending, startTransition] = useTransition();
 
   const router = useRouter();
   const searchParams = useSearchParams();
   const pathname = usePathname();
 
-  const now = new Date();
-  const month = Number(searchParams.get('month')) || now.getMonth() + 1;
-  const year = Number(searchParams.get('year')) || now.getFullYear();
+  const month = Number(searchParams.get('month')) || defaultMonth;
+  const year = Number(searchParams.get('year')) || defaultYear;
 
-  const yearOptions = Array.from(
-    { length: 10 },
-    (_, i) => new Date().getFullYear() + 1 - i
-  );
+  const yearOptions = Array.from({ length: 10 }, (_, i) => defaultYear + 1 - i);
 
   const monthOptions = Array.from({ length: 12 }, (_, i) => i + 1);
 

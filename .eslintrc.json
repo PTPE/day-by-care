@@ -4,6 +4,7 @@
     "plugin:react-hooks/recommended",
     "airbnb",
     "airbnb-typescript",
+    "next/core-web-vitals",
     "prettier"
   ],
 
@@ -11,8 +12,6 @@
   "parserOptions": {
     "project": "./tsconfig.json"
   },
-  "ignorePatterns": ["vite.config.ts", "dist/*"],
-
   "plugins": ["@typescript-eslint", "promise", "prettier"],
 
   "rules": {
@@ -58,11 +57,7 @@
     ],
     // Not allow using console
     "no-console": ["error"],
-    // Allow reassigning state (for redux toolkit)
-    "no-param-reassign": [
-      "error",
-      { "props": true, "ignorePropertyModificationsFor": ["state"] }
-    ],
+    "no-param-reassign": ["error", { "props": true }],
     // Only allow using `await` instead of `then`
     "promise/prefer-await-to-then": ["error"],
     // useEffect dependence
