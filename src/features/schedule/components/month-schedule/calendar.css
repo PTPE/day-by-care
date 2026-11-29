@@ -1,16 +1,32 @@
 .react-calendar {
-  width: fit-content;
+  width: 100%;
+  /* 7 欄 × 60px + 6 條格線 + 左右 1px；再窄就交給外層 overflow-auto 橫向捲動 */
+  min-width: 428px;
+}
+
+/*
+ * 星期列與日期格都用同一組 7 欄 grid，欄位永遠對齊。
+ * react-calendar 原本用 flex + 百分比 margin 把 1 號推到正確星期；格子有最小寬度時，
+ * 容器一窄第一列就塞不下，最後一天會被擠到下一列的星期日。
+ * 改由 grid 欄位決定位置（1 號的欄位見 month-schedule.tsx 的 tileClassName）。
+ */
+.react-calendar__month-view__weekdays,
+.react-calendar__month-view__days {
+  display: grid !important;
+  grid-template-columns: repeat(7, minmax(60px, 1fr));
+  gap: 1px;
 }
 
 .react-calendar__month-view__days {
   /* 格線由每格自己畫（見 .react-calendar__tile），月初月底沒有日期的空位才不會露出格線底色 */
-  gap: 1px;
   padding: 1px;
-  width: fit-content;
 }
 
 .react-calendar__tile {
-  flex: 0 0 calc((100% - 6 * 1px) / 7) !important;
+  /* 蓋掉 react-calendar 的 inline flex-basis 與 1 號的百分比 margin */
+  flex: none !important;
+  margin: 0 !important;
+  max-width: none !important;
   background-color: hsl(var(--card));
   box-shadow: 0 0 0 1px hsl(var(--line));
   box-sizing: border-box;
@@ -20,7 +36,7 @@
   align-items: start;
   justify-content: start;
   padding: 5px;
-  min-width: 60px;
+  min-width: 0;
   min-height: 60px;
 }
 
@@ -43,28 +59,28 @@
   gap: 1px;
   color: hsl(var(--tertiary-foreground));
   font-weight: 500;
-  padding: 10px 0px;
+  padding: 10px 1px;
 }
 
 .react-calendar__month-view__weekdays__weekday {
   text-align: center;
-  flex: 0 0 calc((100% - 6 * 1px) / 7) !important;
-  min-width: 60px;
+  flex: none !important;
+  max-width: none !important;
+  min-width: 0;
 }
 
 /* 手機寬度：七格平分可用寬度，不再需要橫向捲動 */
 @media (max-width: 639px) {
-  .react-calendar,
+  .react-calendar {
+    min-width: 0;
+  }
+
+  .react-calendar__month-view__weekdays,
   .react-calendar__month-view__days {
-    width: 100%;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
   }
 
   .react-calendar__tile {
-    min-width: 0;
     padding: 3px;
-  }
-
-  .react-calendar__month-view__weekdays__weekday {
-    min-width: 0;
   }
 }

@@ -15,6 +15,17 @@ import CheckInOutDialog, { TimeRange } from './_check-in-out-dialog';
 
 const EMPTY_SLOTS: TimeRange[] = [];
 
+// 1 號要放在哪一欄（週日開始）；其餘日期由 grid 自動往後排。寫成完整字串 Tailwind 才掃得到
+const FIRST_DAY_COLUMN = [
+  'col-start-1',
+  'col-start-2',
+  'col-start-3',
+  'col-start-4',
+  'col-start-5',
+  'col-start-6',
+  'col-start-7',
+];
+
 export default function MonthSchedule() {
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
 
@@ -84,6 +95,11 @@ export default function MonthSchedule() {
         activeStartDate={new Date(yearNumber, monthNumber - 1, 1)}
         formatShortWeekday={(_, date) =>
           date.toLocaleDateString('zh-TW', { weekday: 'narrow' })
+        }
+        tileClassName={({ date, view }) =>
+          view === 'month' && date.getDate() === 1
+            ? FIRST_DAY_COLUMN[date.getDay()]
+            : null
         }
         formatDay={(_, date) =>
           date.toLocaleDateString('en-US', { day: 'numeric' })
